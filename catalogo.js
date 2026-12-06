@@ -179,7 +179,8 @@
     CATEGORIAS.forEach(function (c) {
       var n = datos.filter(function (r) { return r.categoria === c; }).length;
       if (!n) return;
-      h += '<a href="' + hash({ c: c }) + '"><span><span class="nombre">' + esc(c) + '</span><br><span class="pista">' + n + ' productos</span></span>' + flecha() + '</a>';
+      var slug = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      h += '<a href="' + hash({ c: c }) + '"><span class="con-foto"><img class="mini-cat" src="img/cat-' + slug + '.jpg" alt="" loading="lazy" onerror="this.remove()"><span><span class="nombre">' + esc(c) + '</span><br><span class="pista">' + n + ' productos</span></span></span>' + flecha() + '</a>';
     });
     return h + '</div>';
   }
