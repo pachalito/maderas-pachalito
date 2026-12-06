@@ -63,7 +63,11 @@
   function largoTxt(l) { return (+l).toFixed(2).replace('.', ',') + ' m'; }
   function fotoUrl(r) {
     var f = r.imagen || r.foto;
-    if (!f) return '';
+    if (!f) {
+      // Tornillos sin foto propia (menos los punta mecha): foto general de tornillos
+      var t = r.nombre || '';
+      return /tornillo/i.test(t) && !/mecha/i.test(t) ? 'img/tornillo.jpg' : '';
+    }
     if (/^https?:/.test(f)) return f;
     return C.supabaseUrl + '/storage/v1/object/public/productos/' + encodeURIComponent(f) + '.jpg';
   }
