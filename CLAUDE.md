@@ -1,47 +1,92 @@
 # Maderas Pachalito — notas para Claude
 
 Sitio web de una maderera en Hurlingham (Argentina). El dueño no es programador: hablale en
-español rioplatense (vos), simple y sin términos técnicos.
+español rioplatense (vos), simple y sin términos técnicos. Prefiere respuestas cortas y concretas.
+Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que lo pida.
 
 ## Cómo es el sitio
 - HTML, CSS y JavaScript puros, sin build ni frameworks. Cada página es un `.html`.
+  Páginas: index, productos (catálogo + pedido), servicios, calculadora (techos), contacto,
+  admin (panel del dueño), dibujo (lista de cortes que llega por WhatsApp).
 - Productos y precios vienen de Supabase (tabla `productos`, vista pública `catalogo`).
-  Se administran desde `admin.html` / `admin.js`.
+  Se administran desde `admin.html` / `admin.js` (solo la cuenta del dueño puede editar).
 - Los datos de contacto y algunos valores se configuran en `config.js`.
+- El pedido se guarda en el navegador del cliente y se manda por WhatsApp (`catalogo.js`,
+  `comun.js`). No hay base de pedidos todavía.
 - Al cambiar CSS o JS, subir la versión `?v=AAAAMMDDx` en todos los `.html`.
-- Desde el contenedor de Claude no hay acceso a Supabase: para probar, simular la respuesta
-  de `/rest/v1/catalogo` (por ejemplo con `page.route` de Playwright).
+- El repositorio es PÚBLICO: nunca subir claves secretas ni datos privados.
+
+## Cómo probar desde el contenedor de Claude
+- No hay acceso a Supabase ni a GitHub Pages desde el contenedor.
+- Servir el sitio con `python3 -m http.server 8765 -d <repo>` y probar con Playwright,
+  simulando `/rest/v1/catalogo` con `page.route` (filas de ejemplo: un MDF por m² sin
+  `largo_m` y su placa entera con `largo_m` y `ancho` para el corte máximo).
+- Para ver un .xlsx: `soffice --headless --convert-to pdf` y `pdftoppm`, o leerlo con openpyxl.
+- Mandar capturas al dueño (celular 390px y compu) cuando cambia algo visible.
 
 ## Cortes a medida (Placas y tableros vendidos por m²)
 - `catalogo.js`: calculadora de cortes. Al poner ancho y largo se dibuja la pieza
   (`dibujo-corte.js`). El cliente toca puntas para redondearlas y bordes para "matar el filo"
   (se marcan con cruces).
 - El LARGO se dibuja siempre horizontal porque va a favor de la veta (aunque sea más corto que el ancho).
+  El campo dice "Largo · veta".
 - Regla del taller: si una punta va redondeada y se mata el filo de un borde que la toca, se mata
   en los dos bordes de esa punta (`ajustar` en `dibujo-corte.js` lo hace solo y muestra un aviso).
+  Con las 4 puntas redondeadas, matar un borde marca los 4 (confirmado por el dueño).
 - Adicional por pieza: precio de cada punta y cada borde. Se toma de los artículos con código
   `ADIC-PUNTA` y `ADIC-FILO` (se cargan en Administración y no se muestran en el catálogo).
   Si no existen, se usan `precioPunta` / `precioFilo` de `config.js`; en 0 = "a consultar".
-  El dueño ya los creó con precio (falta verlo funcionando en el sitio publicado).
+  El dueño ya los creó con precio (falta verlo funcionando en el sitio publicado; tienen
+  que estar visibles, no ocultos, para que la vista `catalogo` los traiga).
 - Piezas chicas: si una pieza tiene menos de `piezaChicaM2` (0,25 m²), el m² lleva
-  `recargoPiezaChica` (50%). Se mira cada pieza por separado. Configurado en `config.js`.
-- El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con todos los cortes
+  `recargoPiezaChica` (50%, lo pidió el dueño). Se mira cada pieza por separado. En `config.js`.
+- El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
-  de cortes con dibujo y deja descargar Excel (.xlsx con dibujo en caracteres, usa
-  `lib/xlsx-js-style.min.js`), CSV o imprimir / guardar PDF.
+  de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,
+  letra Consolas: `/ \` = punta redondeada, `×` = filo matado; usa `lib/xlsx-js-style.min.js`,
+  que se carga solo al tocar el botón), CSV (`;` y coma decimal) o imprimir / guardar PDF.
+  Códigos de posición: ARR, ABA, IZQ, DER (ej. ARR-IZQ = punta de arriba a la izquierda).
 - En el pedido se pide el celular (obligatorio si hay cortes). Nombre, celular y fecha van en el
   link (`&n=`, `&t=`, `&f=`) y aparecen arriba en la lista de cortes, el Excel y el CSV.
+  El archivo se descarga como `cortes-<cliente>-<fecha>.xlsx`.
+- La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
+  de WhatsApp Business; ver "Ideas").
 
 ## Publicación
-- Repositorio: GitHub `pachalito/maderas-pachalito`, rama `main`.
+- Repositorio: GitHub `pachalito/maderas-pachalito`, rama `main`. Guardar (commit + push)
+  cada cambio terminado; el dueño pregunta seguido si "quedó guardado".
 - Se publica en Netlify. El dueño tiene pocos créditos ahí: juntar varios cambios y
-  publicar una sola vez (zip para arrastrar, o una sola subida). Para ir revisando sin
-  gastar, sugerir GitHub Pages.
-- Si cambia la dirección del sitio, los links de dibujos ya enviados por WhatsApp dejan de abrir.
+  publicar una sola vez. Se le pasa un zip del sitio (sin `.git`) para arrastrar en
+  app.netlify.com/drop. No conectar Netlify a GitHub con publicación automática mientras
+  haya muchos cambios, porque cada publicación gasta créditos.
+- Para revisar sin gastar: GitHub Pages en https://pachalito.github.io/maderas-pachalito/
+  (el dueño tiene que activarlo en Settings → Pages → Branch `main`; no se sabe si ya lo hizo,
+  y desde el contenedor no se puede activar ni comprobar).
+- Si cambia la dirección del sitio, los links de dibujos ya enviados por WhatsApp dejan de abrir:
+  conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
 ## Pendientes (actualizar cuando se resuelvan)
-- Confirmar el límite de pieza chica (hoy 0,25 m²).
-- Publicar en Netlify la versión con todos los cambios.
+- Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
+- Publicar en Netlify la versión con todos los cambios y probar con productos reales
+  (precios de puntas y filos, lista de cortes, Excel).
 - Faltan las fotos del sitio (`img/`, ver `img/LEEME.txt`).
-- Ideas ofrecidas y no hechas: vista previa al compartir por WhatsApp (Open Graph),
-  datos de negocio local para Google, guardar pedidos en Supabase con pestaña "Pedidos".
+
+## Ideas conversadas y no hechas
+- Vista previa al compartir por WhatsApp (Open Graph) y datos de negocio local para Google.
+- Pagos con Mercado Pago. Recomendación dada, en dos pasos:
+  1. Pestaña "Pedidos" en Administración (pedidos guardados en Supabase). El cliente transfiere,
+     el dueño confirma a mano con un botón "Confirmar pago" y el pedido pasa a producción.
+     Sin comisión y sin guardar ninguna clave de Mercado Pago (lo más seguro).
+  2. Más adelante, link de pago de Mercado Pago con confirmación automática: una función de
+     Supabase (Edge Function) recibe el aviso, verifica el pago con la API de Mercado Pago,
+     controla el monto (recalculado en el servidor) y cambia el estado. La clave (access token)
+     va solo en los secretos de Supabase, nunca en el sitio ni en GitHub. Esa clave permite ver
+     cobros, crear links y hacer devoluciones (no se puede limitar); sugerido usar una cuenta
+     de Mercado Pago aparte para la tienda y verificación en dos pasos en todas las cuentas.
+     Probar primero con credenciales de prueba. No hace falta n8n ni usar Netlify Functions.
+  Falta que el dueño diga cómo tiene que llegar el pedido "a producción" (a quién y por dónde).
+- API de WhatsApp Business (Meta) para recibir el número real del cliente y cargar el pedido solo.
+  El dueño usa la app WhatsApp Business sin automatizaciones; se le sugirieron etiquetas
+  (Pedido nuevo, Esperando pago, Pagado, En producción, Listo para retirar), respuestas rápidas
+  (/alias, /recibido, /listo) y mensajes de bienvenida y ausencia. Se ofreció escribirle esos
+  textos con sus horarios y datos.
