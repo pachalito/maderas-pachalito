@@ -95,8 +95,16 @@
     }
     return vals.sort(function (a, b) { return a.localeCompare(b, 'es', { numeric: true }); });
   }
+  // Secciones que además muestran artículos de otras secciones (ej. los listones saligna
+  // están en Listones y también se ven en Saligna)
+  var TAMBIEN_EN = { 'Saligna': function (r) { return /saligna/i.test(r.nombre || ''); } };
+  function estaEn(r, prod) {
+    return (r.producto || 'Otros') === prod || (TAMBIEN_EN[prod] ? TAMBIEN_EN[prod](r) : false);
+  }
   function productosDe(cat) {
-    var ps = unicos(datos.filter(function (r) { return r.categoria === cat; }).map(function (r) { return r.producto || 'Otros'; }));
+    var deCat = datos.filter(function (r) { return r.categoria === cat; });
+    var ps = unicos(deCat.map(function (r) { return r.producto || 'Otros'; }));
+    Object.keys(TAMBIEN_EN).forEach(function (p) { if (ps.indexOf(p) < 0 && deCat.some(TAMBIEN_EN[p])) ps.push(p); });
     if (cat === 'Maderas') {
       return ps.sort(function (a, b) {
         var ia = ORDEN_MADERAS.indexOf(a), ib = ORDEN_MADERAS.indexOf(b);
@@ -106,7 +114,7 @@
     return ps.sort(function (a, b) { return a.localeCompare(b, 'es'); });
   }
   function filasDe(cat, prod) {
-    return datos.filter(function (r) { return r.categoria === cat && (r.producto || 'Otros') === prod; });
+    return datos.filter(function (r) { return r.categoria === cat && estaEn(r, prod); });
   }
   function hash(obj) {
     var s = new URLSearchParams();

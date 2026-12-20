@@ -52,6 +52,11 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
   de WhatsApp Business; ver "Ideas").
 
+## Secciones (campo `producto`)
+- Se cambian en Supabase (SQL Editor) o en Administración. Hechas: Cenefa (K1X4…K1X15, "Tabla kiri
+  cepillada 1\" x N\""), Saligna (todo lo que dice saligna menos listones).
+- `TAMBIEN_EN` en `catalogo.js`: los listones saligna se ven en Listón y también en Saligna.
+
 ## Fotos
 - Fotos de categorías: `img/cat-<categoria>.jpg` (1200 × 900, fondo blanco, entera sin recorte).
   Se ven en el inicio y en la lista de categorías de Productos. Ya están: molduras, placas y tableros,
