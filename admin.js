@@ -255,6 +255,13 @@
       '<p>' + (r.imagen ? 'Este producto usa su propia foto en lugar de la del grupo.' : 'Opcional: una foto distinta solo para este producto.') + '</p>' +
       '<label class="btn-chico" style="display:inline-flex;align-items:center;justify-content:center">' + (r.imagen ? 'Cambiar foto propia' : 'Subir foto propia') + '<input type="file" accept="image/*" data-foto-propia="' + esc(codigo) + '" class="oculto"></label>' +
       (r.imagen ? '<button type="button" class="btn-chico" data-quitar-propia="' + esc(codigo) + '">Quitar foto propia</button>' : '') + '</div>' +
+      '</div>' +
+      '<div class="caja-compartir"><b>Usar la foto del grupo en otros artículos</b>' +
+      (r.foto ? '<p class="ayuda" style="margin:4px 0 8px">Escribí el comienzo del código (ej. <b>E2X4</b>) o una palabra del nombre (ej. <b>DASSUR</b>). Antes de aplicar te muestra a qué artículos les va a poner esta foto.</p>' +
+        '<div class="campo" style="margin-top:0"><input type="text" data-compartir="' + esc(codigo) + '" placeholder="Código o palabra" autocomplete="off" aria-label="Código o palabra"></div>' +
+        '<div data-compartir-lista></div>' +
+        '<button type="button" class="btn-chico" data-compartir-ok="' + esc(codigo) + '" hidden>Usar esta foto</button>'
+      : '<p class="ayuda" style="margin:4px 0 0">Primero subí la foto del grupo (botón de arriba) y después la podés usar en otros artículos.</p>') +
       '</div></div>' + '<b>Datos del producto</b>' + formulario(r, false) +
       '<div class="acciones-editor"><div style="display:flex;gap:10px;flex-wrap:wrap">' +
       '<button type="button" class="btn btn-principal" data-guardar="' + esc(codigo) + '">Guardar cambios</button>' +
@@ -453,6 +460,7 @@
         cambiarFoto(el);
       }
     });
+    lista.addEventListener('input', function (e) { if (e.target.dataset.compartir) verCompartir(e.target); });
     lista.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset.precio) { e.preventDefault(); e.target.blur(); } });
 
     lista.addEventListener('click', function (e) {
@@ -463,6 +471,7 @@
       else if (b.dataset.duplicar) { pintarNuevo(porCodigo[b.dataset.duplicar]); document.querySelector('[data-pestana="nuevo"]').click(); window.scrollTo(0, 0); $('n-codigo').focus(); }
       else if (b.dataset.borrar) borrarProducto(b.dataset.borrar);
       else if (b.dataset.quitarPropia) quitarPropia(b.dataset.quitarPropia);
+      else if (b.dataset.compartirOk) aplicarCompartir(b.dataset.compartirOk, b);
     });
 
     $('elegir-fotos').addEventListener('change', function () { elegirFotos(this); });
@@ -531,6 +540,47 @@
         limpiarCacheCatalogo();
       });
     }).then(function () { if (viejo) borrarFoto(viejo); });
+  }
+
+  // ================= Compartir la foto del grupo con otros artículos =================
+  function coincidenCon(texto) {
+    var t = String(texto || '').trim(); if (t.length < 2) return [];
+    var cod = t.toUpperCase(), pal = norm(t);
+    return datos.filter(function (x) { return String(x.codigo).toUpperCase().indexOf(cod) === 0 || norm(x.nombre).indexOf(pal) >= 0; });
+  }
+  function verCompartir(input) {
+    var ed = input.closest('.editor'), r = porCodigo[input.dataset.compartir];
+    var lista = coincidenCon(input.value), cont = ed.querySelector('[data-compartir-lista]'), btn = ed.querySelector('[data-compartir-ok]');
+    var faltan = lista.filter(function (x) { return x.foto !== r.foto; });
+    if (!input.value.trim()) { cont.innerHTML = ''; btn.hidden = true; return; }
+    if (!lista.length) { cont.innerHTML = '<div class="mensaje error">No hay artículos con ese código o palabra.</div>'; btn.hidden = true; return; }
+    var h = '<div class="mensaje info"><b>' + lista.length + (lista.length === 1 ? ' artículo' : ' artículos') +
+      (faltan.length < lista.length ? ' (' + (lista.length - faltan.length) + (lista.length - faltan.length === 1 ? ' ya tiene' : ' ya tienen') + ' esta foto)' : '') + ':</b>' +
+      lista.slice(0, 40).map(function (x) { return esc(x.codigo) + ' · ' + esc(x.nombre) + (x.imagen ? ' <i>(tiene foto propia, sigue usando la suya)</i>' : ''); }).join('<br>') +
+      (lista.length > 40 ? '<br>… y ' + (lista.length - 40) + ' más' : '') + '</div>';
+    cont.innerHTML = h;
+    btn.hidden = !faltan.length;
+    btn.textContent = 'Usar esta foto en ' + faltan.length + (faltan.length === 1 ? ' artículo' : ' artículos');
+  }
+  function aplicarCompartir(codigo, btn) {
+    var ed = btn.closest('.editor'), input = ed.querySelector('[data-compartir]'), r = porCodigo[codigo];
+    var codigos = coincidenCon(input.value).filter(function (x) { return x.foto !== r.foto; }).map(function (x) { return x.codigo; });
+    if (!codigos.length || !r.foto) return;
+    btn.disabled = true; msgEditor('info', 'Guardando…');
+    var tandas = [];
+    for (var i = 0; i < codigos.length; i += 50) tandas.push(codigos.slice(i, i + 50));
+    tandas.reduce(function (pr, t) {
+      return pr.then(function () {
+        var filtro = 'codigo=in.(' + t.map(function (c) { return encodeURIComponent('"' + String(c).replace(/"/g, '') + '"'); }).join(',') + ')';
+        return rest('PATCH', 'productos?' + filtro, { foto: r.foto }, 'return=representation').then(function (filas) {
+          if (!filas || !filas.length) throw { sinPermiso: true };
+          filas.forEach(function (f) { if (porCodigo[f.codigo]) { porCodigo[f.codigo].foto = f.foto; porCodigo[f.codigo]._t = null; } });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      limpiarCacheCatalogo(); pintarLista();
+      msgEditor('ok', '✓ Listo: ' + codigos.length + (codigos.length === 1 ? ' artículo usa' : ' artículos usan') + ' esta foto. Si después cambiás la foto del grupo, se cambia en todos.');
+    }).catch(function (err) { btn.disabled = false; msgEditor('error', textoError(err)); });
   }
 
   function cambiarFoto(input) {
