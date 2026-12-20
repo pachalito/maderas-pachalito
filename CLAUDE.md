@@ -52,6 +52,17 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
   de WhatsApp Business; ver "Ideas").
 
+## Fotos
+- Fotos de categorías: `img/cat-<categoria>.jpg` (1200 × 900, fondo blanco, entera sin recorte).
+  Se ven en el inicio y en la lista de categorías de Productos. Ya están: molduras, placas y tableros,
+  clavos y fijaciones, herrajes y soportes.
+- Fotos de productos: en Supabase (Storage `productos`), desde Administración. Campo `foto` = foto del
+  grupo (compartida), `imagen` = foto propia (manda sobre la del grupo).
+- En Administración → Editar y fotos → "Usar la foto del grupo en otros artículos": por comienzo de
+  código (ej. E2X4) o palabra del nombre (ej. DASSUR), muestra la lista y aplica.
+- Tornillos: si no tienen foto (o no carga), usan `img/tornillo.jpg` (código TOR… o "tornillo" en el
+  nombre, menos los que dicen "mecha"). Falta saber los códigos de los punta mecha.
+
 ## Publicación
 - Repositorio: GitHub `pachalito/maderas-pachalito`, rama `main`. Guardar (commit + push)
   cada cambio terminado; el dueño pregunta seguido si "quedó guardado".
@@ -69,7 +80,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
 - Publicar en Netlify la versión con todos los cambios y probar con productos reales
   (precios de puntas y filos, lista de cortes, Excel).
-- Faltan las fotos del sitio (`img/`, ver `img/LEEME.txt`).
+- Faltan fotos del sitio: portada y el resto de las categorías (`img/`, ver `img/LEEME.txt`).
+- Hay varios cambios sin publicar en Netlify (fotos, tornillos, compartir foto). El dueño dijo "todavía no".
 
 ## Ideas conversadas y no hechas
 - Vista previa al compartir por WhatsApp (Open Graph) y datos de negocio local para Google.
