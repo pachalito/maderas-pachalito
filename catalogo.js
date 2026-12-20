@@ -231,7 +231,9 @@
     var etiquetas = { material: MADERA_CAT[cat] ? 'Madera' : 'Material', variante: MADERA_CAT[cat] ? 'Terminación' : 'Tipo', espesor: 'Espesor', ancho: 'Ancho' };
     DIMS.forEach(function (d) {
       var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub);
-      if (!vals.length || vals.length > 8) return;           // muchas opciones: se muestran todas en la lista
+      // muchas opciones: no se arma filtro y se muestran todas en la lista
+      // (espesor y ancho admiten más botones, ej. vigas de 3" en 10 anchos)
+      if (!vals.length || vals.length > (d === 'espesor' || d === 'ancho' ? 16 : 8)) return;
       if (vals.indexOf(sel[d]) < 0) sel[d] = vals[0];
       sub = sub.filter(function (r) { return r[d] == null || r[d] === sel[d]; });
       filtros += '<fieldset class="grupo-filtro"><legend>' + etiquetas[d] + '</legend><div class="chips">' + vals.map(function (v) {
