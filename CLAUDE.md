@@ -81,7 +81,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   grupo (compartida), `imagen` = foto propia (manda sobre la del grupo).
 - En Administración → Editar y fotos → "Usar la foto del grupo en otros artículos": por comienzo de
   código (ej. E2X4) o palabra del nombre (ej. DASSUR), muestra la lista y aplica.
-- En la lista de secciones de Aislantes se ve la foto de los productos de cada una (`FOTO_EN_LISTA` en
+- En la lista de secciones de Aislantes, Molduras, Herrajes, Placas, Decks, Protectores y Clavos (no en
+  Maderas, Machimbres, Chapas ni Muebles) se ve la foto de los productos de cada una (`FOTO_EN_LISTA` en
   `catalogo.js`; para sumar otra categoría, agregarla ahí).
 - Tornillos: si no tienen foto (o no carga), usan `img/tornillo.jpg` (código TOR… o "tornillo" en el
   nombre, menos los que dicen "mecha"). Falta saber los códigos de los punta mecha.

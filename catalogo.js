@@ -237,7 +237,10 @@
   }
 
   // Categorías donde cada sección muestra en la lista la foto de sus productos
-  var FOTO_EN_LISTA = { 'Aislantes': 1 };
+  var FOTO_EN_LISTA = {
+    'Aislantes': 1, 'Molduras': 1, 'Herrajes y soportes': 1, 'Placas y tableros': 1,
+    'Decks y revestimientos': 1, 'Protectores y barnices': 1, 'Clavos y fijaciones': 1
+  };
   // La misma foto que se ve al entrar a la sección; si ese artículo no tiene, la primera que haya
   function fotoSeccion(cat, prod) {
     var todas = filasDe(cat, prod), sub = todas;
