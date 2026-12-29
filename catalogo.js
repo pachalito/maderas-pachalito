@@ -98,6 +98,12 @@
     }
     return vals.sort(function (a, b) { return a.localeCompare(b, 'es', { numeric: true }); });
   }
+  function maxOpciones(d) { return d === 'espesor' || d === 'ancho' ? 16 : 8; }
+  function ordenarFilas(filas) {
+    return filas.sort(function (a, b) {
+      return (a.largo_m == null ? -1 : a.largo_m) - (b.largo_m == null ? -1 : b.largo_m) || a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
+    });
+  }
   // Secciones que además muestran artículos de otras secciones (ej. los listones saligna
   // están en Listones y también se ven en Saligna)
   var TAMBIEN_EN = { 'Saligna': function (r) { return /saligna/i.test(r.nombre || ''); } };
@@ -230,6 +236,19 @@
     return h + '</div>';
   }
 
+  // Categorías donde cada sección muestra en la lista la foto de sus productos
+  var FOTO_EN_LISTA = { 'Aislantes': 1 };
+  // La misma foto que se ve al entrar a la sección; si ese artículo no tiene, la primera que haya
+  function fotoSeccion(cat, prod) {
+    var todas = filasDe(cat, prod), sub = todas;
+    DIMS.forEach(function (d) {
+      var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub, prod);
+      if (!vals.length || vals.length > maxOpciones(d)) return;
+      sub = sub.filter(function (r) { return r[d] == null || r[d] === vals[0]; });
+    });
+    return ordenarFilas(sub.slice()).concat(todas).map(fotoUrl).filter(Boolean)[0] || '';
+  }
+
   function vistaCategoria(cat) {
     var ps = productosDe(cat);
     if (ps.length === 1) { history.replaceState(null, '', hash({ c: cat, p: ps[0] })); return vistaProducto(cat, ps[0]); }
@@ -241,7 +260,10 @@
       var min = conPrecio.length ? Math.min.apply(null, conPrecio) : null;
       var esp = unicos(f.map(function (r) { return r.espesor; }));
       var pista = f.length + (f.length === 1 ? ' opción' : ' opciones') + (esp.length && MADERA_CAT[cat] ? ' · ' + esp.length + (esp.length === 1 ? ' espesor' : ' espesores') : '') + (min != null ? ' · desde ' + pesos(min) : ' · precio a consultar');
-      h += '<a href="' + hash({ c: cat, p: p }) + '"><span><span class="nombre">' + esc(p) + '</span><br><span class="pista">' + esc(pista) + '</span></span>' + flecha() + '</a>';
+      var foto = FOTO_EN_LISTA[cat] ? fotoSeccion(cat, p) : '';
+      h += '<a href="' + hash({ c: cat, p: p }) + '"><span class="con-foto">' +
+        (foto ? '<span><img class="mini-cat" src="' + esc(foto) + '" alt="" loading="lazy" onerror="fotoFalla(this)"></span>' : '') +
+        '<span><span class="nombre">' + esc(p) + '</span><br><span class="pista">' + esc(pista) + '</span></span></span>' + flecha() + '</a>';
     });
     return h + '</div>';
   }
@@ -257,16 +279,14 @@
       var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub, prod);
       // muchas opciones: no se arma filtro y se muestran todas en la lista
       // (espesor y ancho admiten más botones, ej. vigas de 3" en 10 anchos)
-      if (!vals.length || vals.length > (d === 'espesor' || d === 'ancho' ? 16 : 8)) return;
+      if (!vals.length || vals.length > maxOpciones(d)) return;
       if (vals.indexOf(sel[d]) < 0) sel[d] = vals[0];
       sub = sub.filter(function (r) { return r[d] == null || r[d] === sel[d]; });
       filtros += '<fieldset class="grupo-filtro"><legend>' + etiquetas[d] + '</legend><div class="chips">' + vals.map(function (v) {
         return '<button type="button" class="chip" data-dim="' + d + '" data-val="' + esc(v) + '" aria-pressed="' + (v === sel[d]) + '">' + esc(v) + '</button>';
       }).join('') + '</div></fieldset>';
     });
-    sub.sort(function (a, b) {
-      return (a.largo_m == null ? -1 : a.largo_m) - (b.largo_m == null ? -1 : b.largo_m) || a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
-    });
+    ordenarFilas(sub);
     var largosUnicos = sub.length > 1 && unicos(sub.map(function (r) { return r.largo_m == null ? 'x' : r.largo_m; })).length === sub.length;
     var porMedida = !MADERA_CAT[cat] ? false : sub.length === 1 ? !!(sub[0].espesor || sub[0].ancho) : largosUnicos && sub.every(function (r) { return r.espesor || r.ancho; });
 
