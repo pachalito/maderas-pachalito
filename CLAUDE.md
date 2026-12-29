@@ -62,6 +62,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   - Cenefa: K1X4…K1X15, nombre "Tabla kiri cepillada 1\" x N\"" (antes en Tablón).
   - Saligna: todo lo que dice saligna menos listones, más lo que era Buña y Cuñas (secciones borradas).
   - `TAMBIEN_EN` en `catalogo.js`: los listones saligna se ven en Listón y también en Saligna.
+  - Saligna → subcategoría "Complementos de Obra" (dic. 2026, pedida por el dueño): buñas, cuñas y chanfles
+    de Maderas se ven solo ahí (y en el buscador). Lo hace `acomodar` en `catalogo.js` por el nombre o la
+    sección; en Supabase no se cambió nada. `PADRE` dice de qué sección cuelga cada subcategoría.
   - Tirante pasó a Viga; se borró "Tirante " del comienzo del nombre (quedan "Pino Elliotti cepillado…").
   - Bulín (código BUL) pasó a Listón, con material "Bulín" (botón propio en el filtro Madera).
   - "Espumafoam" → "Espuma aluminizada" en nombre/producto/material/variante.

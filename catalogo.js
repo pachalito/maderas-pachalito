@@ -4,7 +4,7 @@
   var CAMPOS = 'codigo,nombre,categoria,producto,material,variante,espesor,ancho,largo_m,unidad,precio,detalle,foto,imagen,espesor_orden,ancho_orden';
   var CACHE = 'pachalito-catalogo-v3', MINUTOS = 5;
   var CATEGORIAS = ['Maderas', 'Machimbres', 'Molduras', 'Placas y tableros', 'Chapas y perfiles', 'Decks y revestimientos', 'Aislantes', 'Protectores y barnices', 'Clavos y fijaciones', 'Herrajes y soportes', 'Muebles'];
-  var ORDEN_MADERAS = ['Listón', 'Tabla', 'Tablón', 'Cabio', 'Tirante', 'Viga', 'Columna', 'Chanfle', 'Bulín', 'Buña', 'Cuñas'];
+  var ORDEN_MADERAS = ['Listón', 'Tabla', 'Tablón', 'Cabio', 'Tirante', 'Viga', 'Columna', 'Bulín'];
   var ORDEN_VARIANTE = ['Cepillado', 'Bruto', 'Finger joint'];
   var MADERA_CAT = { 'Maderas': 1, 'Machimbres': 1, 'Decks y revestimientos': 1 };
   var DIMS = ['material', 'variante', 'espesor', 'ancho'];
@@ -98,12 +98,29 @@
   // Secciones que además muestran artículos de otras secciones (ej. los listones saligna
   // están en Listones y también se ven en Saligna)
   var TAMBIEN_EN = { 'Saligna': function (r) { return /saligna/i.test(r.nombre || ''); } };
+  // Subcategorías: se entra desde la sección "padre" y sus artículos se ven solo ahí.
+  // Buñas, cuñas y chanfles de Maderas van a Saligna → Complementos de Obra (por el nombre o la sección).
+  var COMPLEMENTOS = 'Complementos de Obra', PADRE = {};
+  PADRE[COMPLEMENTOS] = 'Saligna';
+  var TIPOS_COMPLEMENTO = [[/\bbunas?\b/, 'Buña'], [/\bcunas?\b/, 'Cuña'], [/\bchanfles?\b/, 'Chanfle']];
+  function acomodar(r) {
+    if (r.categoria !== 'Maderas') return;
+    [r.producto, r.nombre].some(function (texto) {
+      var t = TIPOS_COMPLEMENTO.filter(function (x) { return x[0].test(norm(texto)); })[0];
+      if (t) { r.producto = COMPLEMENTOS; r.tipo = t[1]; }
+      return !!t;
+    });
+  }
+  function subsDe(cat, prod) {
+    return Object.keys(PADRE).filter(function (s) { return PADRE[s] === prod && filasDe(cat, s).length; });
+  }
   function estaEn(r, prod) {
+    if (PADRE[r.producto]) return r.producto === prod;
     return (r.producto || 'Otros') === prod || (TAMBIEN_EN[prod] ? TAMBIEN_EN[prod](r) : false);
   }
   function productosDe(cat) {
     var deCat = datos.filter(function (r) { return r.categoria === cat; });
-    var ps = unicos(deCat.map(function (r) { return r.producto || 'Otros'; }));
+    var ps = unicos(deCat.map(function (r) { return PADRE[r.producto] || r.producto || 'Otros'; }));
     Object.keys(TAMBIEN_EN).forEach(function (p) { if (ps.indexOf(p) < 0 && deCat.some(TAMBIEN_EN[p])) ps.push(p); });
     if (cat === 'Maderas') {
       return ps.sort(function (a, b) {
@@ -169,7 +186,11 @@
       h += '<a href="' + hash({ c: c }) + '" class="' + (c === catActual ? 'activo' : '') + '">' + esc(c) + '</a>';
       if (c === catActual) {
         h += '<div class="subs">' + productosDe(c).map(function (p) {
-          return '<a href="' + hash({ c: c, p: p }) + '" class="' + (p === prodActual ? 'activo' : '') + '">' + esc(p) + '</a>';
+          var abierto = p === prodActual || p === PADRE[prodActual];
+          return '<a href="' + hash({ c: c, p: p }) + '" class="' + (p === prodActual ? 'activo' : '') + '">' + esc(p) + '</a>' +
+            (abierto ? subsDe(c, p).map(function (s) {
+              return '<a href="' + hash({ c: c, p: s }) + '" class="sub2' + (s === prodActual ? ' activo' : '') + '">' + esc(s) + '</a>';
+            }).join('') : '');
         }).join('') + '</div>';
       }
     });
@@ -224,12 +245,12 @@
 
   function vistaProducto(cat, prod) {
     pintarLateral(cat, prod);
-    var todas = filasDe(cat, prod);
-    if (!todas.length) return '<p class="aviso">No encontramos ese producto. <a href="productos.html">Volver a productos</a></p>';
+    var todas = filasDe(cat, prod), padre = PADRE[prod], subs = subsDe(cat, prod);
+    if (!todas.length && !subs.length) return '<p class="aviso">No encontramos ese producto. <a href="productos.html">Volver a productos</a></p>';
     var clave = cat + '|' + prod, sel = seleccion[clave] || (seleccion[clave] = {});
     var sub = todas, filtros = '';
-    var etiquetas = { material: MADERA_CAT[cat] ? 'Madera' : 'Material', variante: MADERA_CAT[cat] ? 'Terminación' : 'Tipo', espesor: 'Espesor', ancho: 'Ancho' };
-    DIMS.forEach(function (d) {
+    var etiquetas = { tipo: 'Producto', material: MADERA_CAT[cat] ? 'Madera' : 'Material', variante: MADERA_CAT[cat] ? 'Terminación' : 'Tipo', espesor: 'Espesor', ancho: 'Ancho' };
+    (padre ? ['tipo'] : []).concat(DIMS).forEach(function (d) {
       var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub);
       // muchas opciones: no se arma filtro y se muestran todas en la lista
       // (espesor y ancho admiten más botones, ej. vigas de 3" en 10 anchos)
@@ -246,15 +267,20 @@
     var largosUnicos = sub.length > 1 && unicos(sub.map(function (r) { return r.largo_m == null ? 'x' : r.largo_m; })).length === sub.length;
     var porMedida = !MADERA_CAT[cat] ? false : sub.length === 1 ? !!(sub[0].espesor || sub[0].ancho) : largosUnicos && sub.every(function (r) { return r.espesor || r.ancho; });
 
-    var desc = [sel.material, sel.variante && String(sel.variante).toLowerCase()].filter(Boolean).join(' ');
+    var desc = [sel.tipo, sel.material, sel.variante && String(sel.variante).toLowerCase()].filter(Boolean).join(' ');
     if (sel.espesor && sel.ancho) desc += (desc ? ' ' : '') + sel.espesor + ' x ' + sel.ancho;
-    var foto = fotoUrl(sub[0] || todas[0]);
+    var foto = todas.length ? fotoUrl(sub[0] || todas[0]) : '';
 
-    var h = migas([[cat, hash({ c: cat })], [prod]]) +
+    var h = migas([[cat, hash({ c: cat })]].concat(padre ? [[padre, hash({ c: cat, p: padre })]] : [], [[prod]])) +
       '<div class="encabezado-producto">' +
       (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(prod + (desc ? ' ' + desc : '')) + '" aria-label="Ver foto grande de ' + esc(prod) + '""><img class="foto-producto" src="' + esc(foto) + '" alt="" onerror="fotoFalla(this)"></button>' : '') +
       '<div><h1 class="titulo-vista">' + esc(prod) + '</h1>' + (desc ? '<p class="subtitulo" style="margin:0">' + esc(desc) + '</p>' : '') + '</div></div>' +
-      filtros +
+      (subs.length ? '<div class="filas subcategorias">' + subs.map(function (s) {
+        var tipos = unicos(filasDe(cat, s).map(function (r) { return r.tipo; }));
+        return '<a href="' + hash({ c: cat, p: s }) + '"><span><span class="nombre">' + esc(s) + '</span><br><span class="pista">' + esc(tipos.join(' · ')) + '</span></span>' + flecha() + '</a>';
+      }).join('') + '</div>' : '');
+    if (!todas.length) return h;
+    h += filtros +
       '<div class="etiqueta">' + (porMedida ? 'Largo y precio' : 'Precios') + '</div><div class="lista-precios">';
     sub.forEach(function (r) {
       var titulo;
@@ -647,7 +673,7 @@
       cargar().then(function (d) {
         d.forEach(function (r) { if (esAdicional(r)) adic[ADICIONALES[String(r.codigo).toUpperCase()]] = r.precio; });
         datos = d.filter(function (r) { return !esAdicional(r); });
-        datos.forEach(function (r) { porCodigo[r.codigo] = r; });
+        datos.forEach(function (r) { acomodar(r); porCodigo[r.codigo] = r; });
         refrescarPrecios();
         render(true);
       }).catch(function () {
