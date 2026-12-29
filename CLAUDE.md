@@ -65,6 +65,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   - Saligna → subcategoría "Complementos de Obra" (dic. 2026, pedida por el dueño): buñas, cuñas y chanfles
     de Maderas se ven solo ahí (y en el buscador). Lo hace `acomodar` en `catalogo.js` por el nombre o la
     sección; en Supabase no se cambió nada. `PADRE` dice de qué sección cuelga cada subcategoría.
+    El acceso va al FINAL de la página de Saligna (el dueño no lo quiere arriba). En Saligna y
+    Complementos se muestra primero "Bruto" (`BRUTO_PRIMERO`); en el resto, primero "Cepillado".
   - Tirante pasó a Viga; se borró "Tirante " del comienzo del nombre (quedan "Pino Elliotti cepillado…").
   - Bulín (código BUL) pasó a Listón, con material "Bulín" (botón propio en el filtro Madera).
   - "Espumafoam" → "Espuma aluminizada" en nombre/producto/material/variante.

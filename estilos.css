@@ -140,7 +140,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lateral .subs a{min-height:32px}
 .lateral .subs a.activo{color:var(--rojo)}
 .lateral .subs a.sub2{padding-left:14px;font-size:14px}
-.subcategorias{margin:14px 0 18px;border-top:1px solid var(--linea)}
+.subcategorias{margin:28px 0 18px;border-top:1px solid var(--linea)}
 .buscador{display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border:1px solid #D6D3CD;border-radius:12px;background:#F6F5F2}
 .buscador input{flex:1;border:0;background:transparent;font-size:16px;outline:none;min-width:0}
 .migas{font-size:14px;color:var(--suave);display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:16px}

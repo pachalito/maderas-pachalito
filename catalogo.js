@@ -6,6 +6,8 @@
   var CATEGORIAS = ['Maderas', 'Machimbres', 'Molduras', 'Placas y tableros', 'Chapas y perfiles', 'Decks y revestimientos', 'Aislantes', 'Protectores y barnices', 'Clavos y fijaciones', 'Herrajes y soportes', 'Muebles'];
   var ORDEN_MADERAS = ['Listón', 'Tabla', 'Tablón', 'Cabio', 'Tirante', 'Viga', 'Columna', 'Bulín'];
   var ORDEN_VARIANTE = ['Cepillado', 'Bruto', 'Finger joint'];
+  // Secciones donde se muestra primero en bruto, porque es lo que más se busca
+  var BRUTO_PRIMERO = { 'Saligna': 1, 'Complementos de Obra': 1 };
   var MADERA_CAT = { 'Maderas': 1, 'Machimbres': 1, 'Decks y revestimientos': 1 };
   var DIMS = ['material', 'variante', 'espesor', 'ancho'];
 
@@ -80,7 +82,7 @@
     if (alt) { img.src = alt; if (b && b.dataset) b.dataset.ver = alt; }
     else if (b) b.remove();
   };
-  function ordenar(dim, vals, filas) {
+  function ordenar(dim, vals, filas, prod) {
     if (dim === 'espesor' || dim === 'ancho') {
       var o = {};
       filas.forEach(function (r) { if (r[dim] != null) o[r[dim]] = r[dim + '_orden']; });
@@ -88,6 +90,7 @@
     }
     if (dim === 'variante') {
       return vals.sort(function (a, b) {
+        if (BRUTO_PRIMERO[prod] && a !== b && (a === 'Bruto' || b === 'Bruto')) return a === 'Bruto' ? -1 : 1;
         var ia = ORDEN_VARIANTE.indexOf(a), ib = ORDEN_VARIANTE.indexOf(b);
         if (ia < 0) ia = 99; if (ib < 0) ib = 99;
         return ia - ib || a.localeCompare(b, 'es', { numeric: true });
@@ -251,7 +254,7 @@
     var sub = todas, filtros = '';
     var etiquetas = { tipo: 'Producto', material: MADERA_CAT[cat] ? 'Madera' : 'Material', variante: MADERA_CAT[cat] ? 'Terminación' : 'Tipo', espesor: 'Espesor', ancho: 'Ancho' };
     (padre ? ['tipo'] : []).concat(DIMS).forEach(function (d) {
-      var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub);
+      var vals = ordenar(d, unicos(sub.map(function (r) { return r[d]; })), sub, prod);
       // muchas opciones: no se arma filtro y se muestran todas en la lista
       // (espesor y ancho admiten más botones, ej. vigas de 3" en 10 anchos)
       if (!vals.length || vals.length > (d === 'espesor' || d === 'ancho' ? 16 : 8)) return;
@@ -274,12 +277,13 @@
     var h = migas([[cat, hash({ c: cat })]].concat(padre ? [[padre, hash({ c: cat, p: padre })]] : [], [[prod]])) +
       '<div class="encabezado-producto">' +
       (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(prod + (desc ? ' ' + desc : '')) + '" aria-label="Ver foto grande de ' + esc(prod) + '""><img class="foto-producto" src="' + esc(foto) + '" alt="" onerror="fotoFalla(this)"></button>' : '') +
-      '<div><h1 class="titulo-vista">' + esc(prod) + '</h1>' + (desc ? '<p class="subtitulo" style="margin:0">' + esc(desc) + '</p>' : '') + '</div></div>' +
-      (subs.length ? '<div class="filas subcategorias">' + subs.map(function (s) {
+      '<div><h1 class="titulo-vista">' + esc(prod) + '</h1>' + (desc ? '<p class="subtitulo" style="margin:0">' + esc(desc) + '</p>' : '') + '</div></div>';
+    // Las subcategorías van al final, debajo de los precios
+    var subsHtml = subs.length ? '<div class="filas subcategorias">' + subs.map(function (s) {
         var tipos = unicos(filasDe(cat, s).map(function (r) { return r.tipo; }));
         return '<a href="' + hash({ c: cat, p: s }) + '"><span><span class="nombre">' + esc(s) + '</span><br><span class="pista">' + esc(tipos.join(' · ')) + '</span></span>' + flecha() + '</a>';
-      }).join('') + '</div>' : '');
-    if (!todas.length) return h;
+      }).join('') + '</div>' : '';
+    if (!todas.length) return h + subsHtml;
     h += filtros +
       '<div class="etiqueta">' + (porMedida ? 'Largo y precio' : 'Precios') + '</div><div class="lista-precios">';
     sub.forEach(function (r) {
@@ -288,7 +292,7 @@
       else titulo = r.nombre;
       h += filaPrecio(r, '<span>' + esc(titulo) + '</span>' + (r.detalle ? '<span class="cod">' + esc(r.detalle) + '</span>' : '') + '<span class="cod">Código ' + esc(r.codigo) + '</span>');
     });
-    return h + '</div>';
+    return h + '</div>' + subsHtml;
   }
 
   // Una fila con precio, selector de cantidad y botón Agregar
