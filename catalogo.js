@@ -526,6 +526,15 @@
     var u = { 'metro': 'mts', 'm²': 'mt2', 'kg': 'kg', 'rollo': uno ? 'rollo' : 'rollos', 'placa': uno ? 'placa' : 'placas' }[x.unidad] || (uno ? 'unidad' : 'unidades');
     return n + ' ' + u;
   }
+  // Aviso para el mensaje cuando el pedido (o una parte) salió de la calculadora de techos
+  function avisoCalculadora(items) {
+    var t = items.filter(function (x) { return x.techo != null; });
+    if (!t.length) return [];
+    var cambio = t.some(function (x) { return x.cant !== x.techo || t.length < (x.techoN || 0); });
+    return ['', '🧮 *' + (t.length < items.length ? 'Parte de este pedido se calculó' : 'Pedido calculado') + ' con la calculadora de techos de la web.*',
+      'El cálculo es orientativo: la persona a cargo de la obra debe verificar cantidades y medidas. Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.']
+      .concat(cambio ? ['⚠️ El cliente modificó las cantidades que dio la calculadora.'] : []);
+  }
   function mensajePedido(form) {
     var items = P.leerPedido();
     var lineas = ['Hola! Quiero hacer este pedido:', ''];
@@ -568,7 +577,7 @@
       lineas.push('Dirección: ' + dir, '¿Me cotizan el envío?');
     }
     if (nota) lineas.push('Aclaraciones: ' + nota);
-    return lineas.join('\n');
+    return lineas.concat(avisoCalculadora(items)).join('\n');
   }
 
   function migas(partes) {

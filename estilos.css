@@ -353,3 +353,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mosaico img:last-child:nth-child(odd){grid-column:span 2}
 .tarjeta-cat .foto.mosaico{display:grid;align-items:stretch;gap:8px;padding:10px;background:#fff;border:1px solid var(--linea)}
 .tarjeta-cat .foto.mosaico img{position:static;object-fit:contain}
+
+/* Aviso de la calculadora de techos */
+.aviso-calculo{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--arena);border-left:3px solid var(--rojo);font-size:14px;line-height:1.5;color:var(--texto)}
+.aviso-calculo p{margin:6px 0 0}

@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap">
-<link rel="stylesheet" href="estilos.css?v=20261229e">
+<link rel="stylesheet" href="estilos.css?v=20261229f">
 <script src="config.js?v=20261206a"></script>
-<script src="comun.js?v=20261229e" defer></script>
+<script src="comun.js?v=20261229f" defer></script>
 <style>
 .calc{
   --bg:#F5F0E8; --surface:#ffffff; --ink:#2A2118; --muted:#5A4C3C; --line:#E2D9CC;
@@ -300,6 +300,11 @@
         <div class="stats" id="stats"></div>
         <div class="list" id="list"></div>
         <div class="total" id="total"></div>
+        <div class="aviso-calculo">
+          <b>Antes de hacer tu pedido</b>
+          <p>Este cálculo es automático y orientativo, hecho con una herramienta desarrollada con inteligencia artificial. La persona a cargo de la obra debe verificar las cantidades y medidas antes de comprar.</p>
+          <p>Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.</p>
+        </div>
         <div class="row-actions">
           <button type="button" class="btn primary big" id="alPedido">Agregar todo al pedido</button>
           <button type="button" class="btn" id="copy">Copiar lista</button>
@@ -877,12 +882,17 @@ cargarCatalogo().then(d=>{CAT={};d.forEach(r=>CAT[r.codigo]=r);filtrarOpciones()
 $("alPedido").addEventListener("click",()=>{
   const P=window.PACHALITO;if(!P)return;
   const r=calcular(),pedido=P.leerPedido();
-  const sumar=x=>{const e=pedido.find(p=>p.codigo===x.codigo);if(e)e.cant=r2(e.cant+x.cant);else pedido.push(x)};
+  /* "techo" guarda la cantidad que dejó la calculadora, para avisar por WhatsApp si después la cambian */
+  const sumar=x=>{const e=pedido.find(p=>p.codigo===x.codigo);
+    if(e){e.techo=r2((e.techo==null?e.cant:e.techo)+x.cant);e.cant=r2(e.cant+x.cant)}else pedido.push({...x,techo:x.cant})};
   r.items.forEach(it=>{
     const {ls}=lineasPrecio(it);
     if(ls.length&&ls.every(x=>CAT&&CAT[x.codigo]))ls.forEach(x=>sumar({codigo:x.codigo,nombre:x.nombre,precio:x.precio,unidad:x.unidad,cant:x.cant}));
     else sumar({codigo:"TECHO "+it.n,nombre:`${it.n} (${it.q}${it.qs?" · "+it.qs:""}) para el techo`,precio:null,unidad:null,cant:1});
   });
+  /* cuántos artículos vinieron de la calculadora, para saber si después quitaron alguno */
+  const deTecho=pedido.filter(x=>x.techo!=null),n=Math.max(deTecho.length,...deTecho.map(x=>x.techoN||0));
+  deTecho.forEach(x=>{x.techoN=n});
   P.guardarPedido(pedido);
   location.href="productos.html#pedido";
 });

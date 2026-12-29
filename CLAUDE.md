@@ -52,6 +52,11 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
   de WhatsApp Business; ver "Ideas").
 
+## Aviso de la calculadora de techos
+- Texto aprobado por el dueño, arriba de "Agregar todo al pedido" (sin casilla, no la quiso). El mismo aviso sale en
+  el WhatsApp solo si hay artículos de la calculadora (`avisoCalculadora` en `catalogo.js`), y avisa si el cliente
+  cambió cantidades o quitó artículos (campos `techo` y `techoN` de cada artículo del pedido).
+
 ## Secciones (campo `producto`) y datos de productos
 - Los datos están en Supabase: el dueño corre en SQL Editor los textos que le pasamos (update ...
   returning ..., para que vea qué cambió). Desde el contenedor no se puede leer ni cambiar Supabase.
