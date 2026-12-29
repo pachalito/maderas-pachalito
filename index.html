@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap">
-<link rel="stylesheet" href="estilos.css?v=20261229b">
+<link rel="stylesheet" href="estilos.css?v=20261229e">
 <script src="config.js?v=20261206a"></script>
-<script src="comun.js?v=20261206a" defer></script>
+<script src="comun.js?v=20261229e" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -118,9 +118,22 @@
 (function () {
   var cats = ['Maderas','Machimbres','Molduras','Placas y tableros','Chapas y perfiles','Decks y revestimientos','Aislantes','Protectores y barnices','Clavos y fijaciones','Herrajes y soportes','Muebles'];
   var slug = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-'); };
+  // Categorías que muestran las fotos de sus productos (la lista está en comun.js)
+  document.addEventListener('DOMContentLoaded', function () {
+    var P = window.PACHALITO, C = P.C, lista = P.CAT_CON_FOTOS_DE_PRODUCTOS;
+    var url = C.supabaseUrl + '/rest/v1/catalogo?select=categoria,producto,foto,imagen&or=(foto.not.is.null,imagen.not.is.null)&categoria=in.(' +
+      encodeURIComponent(lista.map(function (c) { return '"' + c + '"'; }).join(',')) + ')&order=codigo.asc';
+    fetch(url, { headers: { apikey: C.supabaseKey } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (d) {
+      lista.forEach(function (c) {
+        var caja = document.getElementById('foto-' + slug(c));
+        var fotos = P.mosaico(d.filter(function (r) { return r.categoria === c; }));
+        if (caja && fotos) { caja.classList.add('mosaico'); caja.innerHTML = fotos; }
+      });
+    }).catch(function () {});
+  });
   document.getElementById('grilla-cat').innerHTML = cats.map(function (c) {
     return '<a class="tarjeta-cat" href="productos.html#c=' + encodeURIComponent(c) + '">' +
-      '<div class="foto"><img src="img/cat-' + slug(c) + '.jpg" alt="" loading="lazy" data-opcional onerror="this.remove()"></div>' +
+      '<div class="foto" id="foto-' + slug(c) + '"><img src="img/cat-' + slug(c) + '.jpg" alt="" loading="lazy" data-opcional onerror="this.remove()"></div>' +
       '<b>' + c + '</b></a>';
   }).join('');
 })();

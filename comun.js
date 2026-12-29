@@ -73,7 +73,27 @@
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-opcional')) t.style.visibility = 'hidden';
   }, true);
 
+  // ---------- Fotos de categorías armadas con las fotos de sus productos ----------
+  // Estas categorías no tienen un archivo img/cat-....jpg: muestran hasta 4 fotos de sus productos.
+  // Si se sube el archivo de una, sacarla de esta lista.
+  var CAT_CON_FOTOS_DE_PRODUCTOS = ['Decks y revestimientos', 'Aislantes', 'Protectores y barnices'];
+  function urlFoto(f) {
+    return /^https?:/.test(f) ? f : C.supabaseUrl + '/storage/v1/object/public/productos/' + encodeURIComponent(f) + '.jpg';
+  }
+  // filas: productos de una categoría. Primero una foto de cada sección y después completa con otras.
+  function mosaico(filas) {
+    var secciones = {}, primeras = [], resto = [];
+    filas.forEach(function (r) {
+      var f = r.imagen || r.foto; if (!f) return;
+      var url = urlFoto(f), p = r.producto || 'Otros';
+      if (secciones[p]) resto.push(url); else { secciones[p] = 1; primeras.push(url); }
+    });
+    var urls = primeras.concat(resto).filter(function (u, i, t) { return t.indexOf(u) === i; }).slice(0, 4);
+    return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('');
+  }
+
   window.PACHALITO = {
+    CAT_CON_FOTOS_DE_PRODUCTOS: CAT_CON_FOTOS_DE_PRODUCTOS, urlFoto: urlFoto, mosaico: mosaico,
     C: C, pesos: pesos, numero: numero, esc: esc,
     leerPedido: leerPedido, guardarPedido: guardarPedido, totalPedido: totalPedido,
     linkWhatsApp: linkWhatsApp

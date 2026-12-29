@@ -345,3 +345,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .botones-dibujo{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .botones-dibujo[hidden]{display:none}
 @media print{.botones-dibujo,.encabezado,.pie,#imprimir,.barra-pedido{display:none!important}.pieza-dibujo{border-color:#999}}
+
+/* Mosaico: hasta 4 fotos de productos como foto de una categoría */
+.mosaico{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:2px;overflow:hidden}
+.mosaico:empty{display:none}
+.mosaico img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.mosaico img:last-child:nth-child(odd){grid-column:span 2}
+.tarjeta-cat .foto.mosaico{display:grid;align-items:stretch;gap:8px;padding:10px;background:#fff;border:1px solid var(--linea)}
+.tarjeta-cat .foto.mosaico img{position:static;object-fit:contain}

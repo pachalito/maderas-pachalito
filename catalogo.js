@@ -72,7 +72,7 @@
   function fotoUrl(r) {
     var f = r.imagen || r.foto, gen = fotoGenerica(r);
     if (!f) return gen;
-    var url = /^https?:/.test(f) ? f : C.supabaseUrl + '/storage/v1/object/public/productos/' + encodeURIComponent(f) + '.jpg';
+    var url = P.urlFoto(f);
     if (gen) FOTO_ALT[url] = gen;
     return url;
   }
@@ -228,10 +228,15 @@
     pintarLateral(null, null);
     var h = '<h1 class="titulo-vista" style="margin-top:20px">Productos y precios</h1><p class="subtitulo">Elegí una categoría o buscá por nombre o código.</p><div class="filas">';
     CATEGORIAS.forEach(function (c) {
-      var n = datos.filter(function (r) { return r.categoria === c; }).length;
+      var deCat = datos.filter(function (r) { return r.categoria === c; }), n = deCat.length;
       if (!n) return;
       var slug = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      h += '<a href="' + hash({ c: c }) + '"><span class="con-foto"><img class="mini-cat" src="img/cat-' + slug + '.jpg" alt="" loading="lazy" onerror="this.remove()"><span><span class="nombre">' + esc(c) + '</span><br><span class="pista">' + n + ' productos</span></span></span>' + flecha() + '</a>';
+      var foto = '<img class="mini-cat" src="img/cat-' + slug + '.jpg" alt="" loading="lazy" onerror="this.remove()">';
+      if (P.CAT_CON_FOTOS_DE_PRODUCTOS.indexOf(c) >= 0) {
+        var fotos = P.mosaico(deCat);
+        foto = fotos ? '<span class="mini-cat mosaico">' + fotos + '</span>' : '';
+      }
+      h += '<a href="' + hash({ c: c }) + '"><span class="con-foto">' + foto + '<span><span class="nombre">' + esc(c) + '</span><br><span class="pista">' + n + ' productos</span></span></span>' + flecha() + '</a>';
     });
     return h + '</div>';
   }

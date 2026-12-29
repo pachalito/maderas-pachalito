@@ -77,6 +77,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Fotos de categorías: `img/cat-<categoria>.jpg` (1200 × 900, fondo blanco, entera sin recorte).
   Se ven en el inicio y en la lista de categorías de Productos. Ya están: molduras, placas y tableros,
   clavos y fijaciones, herrajes y soportes.
+- Decks, Aislantes y Protectores no tienen archivo `cat-`: en el inicio y en la lista de categorías muestran
+  un mosaico de hasta 4 fotos de sus productos (`CAT_CON_FOTOS_DE_PRODUCTOS` y `mosaico` en `comun.js`).
 - Fotos de productos: en Supabase (Storage `productos`), desde Administración. Campo `foto` = foto del
   grupo (compartida), `imagen` = foto propia (manda sobre la del grupo).
 - En Administración → Editar y fotos → "Usar la foto del grupo en otros artículos": por comienzo de
