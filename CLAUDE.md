@@ -52,10 +52,21 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
   de WhatsApp Business; ver "Ideas").
 
-## Secciones (campo `producto`)
-- Se cambian en Supabase (SQL Editor) o en Administración. Hechas: Cenefa (K1X4…K1X15, "Tabla kiri
-  cepillada 1\" x N\""), Saligna (todo lo que dice saligna menos listones).
-- `TAMBIEN_EN` en `catalogo.js`: los listones saligna se ven en Listón y también en Saligna.
+## Secciones (campo `producto`) y datos de productos
+- Los datos están en Supabase: el dueño corre en SQL Editor los textos que le pasamos (update ...
+  returning ..., para que vea qué cambió). Desde el contenedor no se puede leer ni cambiar Supabase.
+- El filtro "Madera" usa `material`, "Terminación" `variante`, además `espesor` y `ancho` (con
+  `*_orden`). Un artículo con un campo vacío aparece en TODAS las opciones de ese filtro.
+- Espesor y ancho se muestran como filtro hasta 16 valores; material y variante hasta 8.
+- Cambios hechos por el dueño en Supabase (dic. 2026):
+  - Cenefa: K1X4…K1X15, nombre "Tabla kiri cepillada 1\" x N\"" (antes en Tablón).
+  - Saligna: todo lo que dice saligna menos listones, más lo que era Buña y Cuñas (secciones borradas).
+  - `TAMBIEN_EN` en `catalogo.js`: los listones saligna se ven en Listón y también en Saligna.
+  - Tirante pasó a Viga; se borró "Tirante " del comienzo del nombre (quedan "Pino Elliotti cepillado…").
+  - Bulín (código BUL) pasó a Listón, con material "Bulín" (botón propio en el filtro Madera).
+  - "Espumafoam" → "Espuma aluminizada" en nombre/producto/material/variante.
+- Ocultar productos: tarda hasta 5 minutos en una pestaña ya abierta (caché del catálogo); en
+  pestaña nueva se ve al instante.
 
 ## Fotos
 - Fotos de categorías: `img/cat-<categoria>.jpg` (1200 × 900, fondo blanco, entera sin recorte).
@@ -76,8 +87,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   app.netlify.com/drop. No conectar Netlify a GitHub con publicación automática mientras
   haya muchos cambios, porque cada publicación gasta créditos.
 - Para revisar sin gastar: GitHub Pages en https://pachalito.github.io/maderas-pachalito/
-  (el dueño tiene que activarlo en Settings → Pages → Branch `main`; no se sabe si ya lo hizo,
-  y desde el contenedor no se puede activar ni comprobar).
+  (ya está activo; tarda unos 10 minutos en actualizarse después de cada cambio).
 - Si cambia la dirección del sitio, los links de dibujos ya enviados por WhatsApp dejan de abrir:
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
@@ -86,7 +96,11 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Publicar en Netlify la versión con todos los cambios y probar con productos reales
   (precios de puntas y filos, lista de cortes, Excel).
 - Faltan fotos del sitio: portada y el resto de las categorías (`img/`, ver `img/LEEME.txt`).
-- Hay varios cambios sin publicar en Netlify (fotos, tornillos, compartir foto). El dueño dijo "todavía no".
+- Hay varios cambios sin publicar en Netlify (fotos de categorías, foto de tornillos, listones en
+  Saligna, filtro de ancho en vigas). Las mejoras de Administración (compartir foto, foto de grupo a
+  todas las medidas) se usan desde la versión de GitHub Pages, que el dueño ya tiene activa:
+  https://pachalito.github.io/maderas-pachalito/admin.html. El dueño dijo "todavía no" a publicar.
+- Códigos de los tornillos punta mecha (para dejarlos sin la foto general).
 
 ## Ideas conversadas y no hechas
 - Vista previa al compartir por WhatsApp (Open Graph) y datos de negocio local para Google.
