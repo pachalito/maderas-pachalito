@@ -12,7 +12,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   Se administran desde `admin.html` / `admin.js` (solo la cuenta del dueño puede editar).
 - Administración: solo entra la cuenta del dueño. Se sacó "crear cuenta" (dic. 2026, lo pidió; más adelante se
   verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
-  apagado "Allow new users to sign up" (pendiente que el dueño lo confirme). Al cambiar de dirección el sitio, agregar
+  apagado "Allow new users to sign up" (verificado el 30/12/2026). Al cambiar de dirección el sitio, agregar
   la nueva `…/admin.html` en Supabase → Authentication → URL Configuration, para que ande "Olvidé mi contraseña".
 - El email del dueño NO va en el código ni en estas notas (repo público). Quién administra lo decide solo la función
   `es_admin()` de Supabase; `admin.js` le pregunta al entrar. El 30/12/2026 el dueño pidió cambiar su mail de ingreso:
@@ -29,7 +29,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - El repositorio es PÚBLICO: nunca subir claves secretas ni datos privados.
 
 ## Cómo probar desde el contenedor de Claude
-- No hay acceso a Supabase ni a GitHub Pages desde el contenedor.
+- En el entorno "maderas-pachalito" sí hay acceso de LECTURA al catálogo de Supabase y a GitHub Pages (en otros, no).
 - Servir el sitio con `python3 -m http.server 8765 -d <repo>` y probar con Playwright,
   simulando `/rest/v1/catalogo` con `page.route` (filas de ejemplo: un MDF por m² sin
   `largo_m` y su placa entera con `largo_m` y `ancho` para el corte máximo).
@@ -119,6 +119,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
 ## Pendientes (actualizar cuando se resuelvan)
+- Revisión de seguridad y pedido de prueba con datos reales hechos el 30/12/2026: todo bien.
+- Secciones sin foto de producto: Diluyente, Penta, Soporte aire acondicionado, Soporte de columna, Fenólico, Melamina, Tablero.
 - Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
 - Publicar en Netlify la versión con todos los cambios y probar con productos reales
   (precios de puntas y filos, lista de cortes, Excel).
@@ -127,7 +129,6 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   Saligna, filtro de ancho en vigas). Las mejoras de Administración (compartir foto, foto de grupo a
   todas las medidas) se usan desde la versión de GitHub Pages, que el dueño ya tiene activa:
   https://pachalito.github.io/maderas-pachalito/admin.html. El dueño dijo "todavía no" a publicar.
-- Códigos de los tornillos punta mecha (para dejarlos sin la foto general).
 
 ## Ideas conversadas y no hechas
 - Vista previa al compartir por WhatsApp (Open Graph) y datos de negocio local para Google.
