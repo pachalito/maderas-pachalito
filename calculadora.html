@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap">
 <link rel="stylesheet" href="estilos.css?v=20261229f">
 <script src="config.js?v=20261206a"></script>
-<script src="comun.js?v=20261229f" defer></script>
+<script src="comun.js?v=20261230a" defer></script>
 <style>
 .calc{
   --bg:#F5F0E8; --surface:#ffffff; --ink:#2A2118; --muted:#5A4C3C; --line:#E2D9CC;
@@ -808,7 +808,8 @@ $("copy").addEventListener("click",()=>{
     `Paredes que cruzan los cabios: `+(hW().map(p=>`P${S.paredes.indexOf(p)+1} a ${f(dA(p.y))} m ${REF()} (de ${f(p.x1)} a ${f(p.x2)} m)`).join("; ")||"ninguna"),
     `Paredes paralelas: `+(vW().map(p=>`P${S.paredes.indexOf(p)+1} a ${f(p.x)} m de la izquierda (de ${f(dA(p.y2))} a ${f(dA(p.y1))} m ${REF()})`).join("; ")||"ninguna"),
     ...(S.vigasExtra.length?[`Vigas intermedias: `+S.vigasExtra.map(y=>`a ${f(dA(y))} m ${REF()}`).join("; ")]:[]),"",
-    ...r.items.map((it,i)=>`• ${it.n}: ${it.q}${it.qs?" ("+it.qs+")":""} — ${it.d}${precios(r.items).linea[i]}`),"",precios(r.items).totalTxt].join("\n");
+    ...r.items.map((it,i)=>`• ${it.n}: ${it.q}${it.qs?" ("+it.qs+")":""} — ${it.d}${precios(r.items).linea[i]}`),"",precios(r.items).totalTxt,
+    "","🧮 *Lista calculada con la calculadora de techos de la web.*",window.PACHALITO.AVISO_CALCULO].join("\n");
   const ok=()=>{$("toast").textContent="Lista copiada";setTimeout(()=>$("toast").textContent="",2500)};
   try{navigator.clipboard.writeText(txt).then(ok,()=>{$("toast").textContent="No se pudo copiar"})}catch(e){$("toast").textContent="No se pudo copiar"}
 });

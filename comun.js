@@ -92,7 +92,11 @@
     return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('');
   }
 
+  // Aviso de la calculadora de techos: va en el WhatsApp del pedido y en "Copiar lista"
+  var AVISO_CALCULO = 'El cálculo es orientativo: la persona a cargo de la obra debe verificar cantidades y medidas. Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.';
+
   window.PACHALITO = {
+    AVISO_CALCULO: AVISO_CALCULO,
     CAT_CON_FOTOS_DE_PRODUCTOS: CAT_CON_FOTOS_DE_PRODUCTOS, urlFoto: urlFoto, mosaico: mosaico,
     C: C, pesos: pesos, numero: numero, esc: esc,
     leerPedido: leerPedido, guardarPedido: guardarPedido, totalPedido: totalPedido,

@@ -532,7 +532,7 @@
     if (!t.length) return [];
     var cambio = t.some(function (x) { return x.cant !== x.techo || t.length < (x.techoN || 0); });
     return ['', '🧮 *' + (t.length < items.length ? 'Parte de este pedido se calculó' : 'Pedido calculado') + ' con la calculadora de techos de la web.*',
-      'El cálculo es orientativo: la persona a cargo de la obra debe verificar cantidades y medidas. Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.']
+      P.AVISO_CALCULO]
       .concat(cambio ? ['⚠️ El cliente modificó las cantidades que dio la calculadora.'] : []);
   }
   function mensajePedido(form) {
