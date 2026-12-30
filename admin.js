@@ -352,11 +352,9 @@
     var volver = location.origin + location.pathname;
     function ponerModo(m) {
       modo = m; msg('msg-login', '', '');
-      $('titulo-login').textContent = { entrar: 'Iniciar sesión', crear: 'Crear mi cuenta', olvide: 'Recuperar contraseña' }[m];
-      $('btn-login').textContent = { entrar: 'Entrar', crear: 'Crear cuenta', olvide: 'Mandarme el mail' }[m];
+      $('titulo-login').textContent = { entrar: 'Iniciar sesión', olvide: 'Recuperar contraseña' }[m];
+      $('btn-login').textContent = { entrar: 'Entrar', olvide: 'Mandarme el mail' }[m];
       $('campo-clave').hidden = m === 'olvide'; $('clave').required = m !== 'olvide';
-      $('clave').autocomplete = m === 'crear' ? 'new-password' : 'current-password';
-      $('campo-clave2').hidden = m !== 'crear'; $('clave2').required = m === 'crear';
       document.querySelectorAll('[data-modo]').forEach(function (x) { x.hidden = m === 'entrar' ? x.dataset.modo === 'entrar' : x.dataset.modo !== 'entrar'; });
     }
     document.querySelectorAll('[data-modo]').forEach(function (x) { x.addEventListener('click', function () { ponerModo(x.dataset.modo); }); });
@@ -367,9 +365,6 @@
     function textoAuth(err) {
       var t = (err && (err.error_description || err.msg || err.message || err.error_code)) || '';
       if (/invalid login|invalid_credentials/i.test(t)) return 'Email o contraseña incorrectos.';
-      if (/not confirmed/i.test(t)) return 'Todavía no confirmaste tu cuenta: abrí el mail que te mandamos y tocá el link.';
-      if (/signups? not allowed|signup_disabled/i.test(t)) return 'El registro está apagado en Supabase. Prendelo un momento (Authentication → Sign In / Providers → Allow new users to sign up), creá la cuenta y después volvé a apagarlo.';
-      if (/already registered|user_already_exists/i.test(t)) return 'Ya tenés cuenta con ese mail. Tocá "Olvidé mi contraseña" si no te acordás la contraseña.';
       if (/rate limit|too many|over_email_send/i.test(t)) return 'Se pidieron demasiados mails seguidos. Esperá una hora y probá de nuevo.';
       if (/password/i.test(t)) return 'La contraseña tiene que tener al menos 8 caracteres.';
       return 'No se pudo completar. ' + esc(t);
@@ -377,19 +372,9 @@
     $('form-login').addEventListener('submit', function (e) {
       e.preventDefault();
       var email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
-      if (modo !== 'entrar' && email !== ADMIN) { msg('msg-login', 'error', 'Solo la cuenta ' + ADMIN + ' puede administrar la página.'); return; }
-      if (modo === 'crear' && clave !== $('clave2').value) { msg('msg-login', 'error', 'Las dos contraseñas no coinciden.'); return; }
-      if (modo === 'crear' && clave.length < 8) { msg('msg-login', 'error', 'La contraseña tiene que tener al menos 8 caracteres.'); return; }
+      if (email !== ADMIN) { msg('msg-login', 'error', modo === 'olvide' ? 'Ese email no puede administrar la página.' : 'Email o contraseña incorrectos.'); return; }
       msg('msg-login', 'info', modo === 'entrar' ? 'Entrando…' : 'Enviando…');
-      if (modo === 'crear') {
-        post('signup?redirect_to=' + encodeURIComponent(volver), { email: email, password: clave }).then(function (d) {
-          if (d.access_token) { guardarSesion(d); iniciarPanel(); return; }
-          var u = d.user || d;
-          if (u.identities && u.identities.length === 0) { msg('msg-login', 'error', textoAuth({ msg: 'already registered' })); return; }
-          $('clave').value = ''; $('clave2').value = '';
-          msg('msg-login', 'ok', '✓ Listo. Te mandamos un mail a <b>' + esc(email) + '</b>: abrilo y tocá el link para confirmar la cuenta. Después volvés acá y entrás con tu contraseña. Si no llega, mirá en Spam.');
-        }).catch(function (err) { msg('msg-login', 'error', textoAuth(err)); });
-      } else if (modo === 'olvide') {
+      if (modo === 'olvide') {
         post('recover?redirect_to=' + encodeURIComponent(volver), { email: email }).then(function () {
           msg('msg-login', 'ok', '✓ Te mandamos un mail a <b>' + esc(email) + '</b> con un link para elegir una contraseña nueva. Si no llega, mirá en Spam.');
         }).catch(function (err) { msg('msg-login', 'error', textoAuth(err)); });
@@ -412,14 +397,14 @@
         .catch(function (err) { msg('msg-clave', 'error', textoAuth(err)); });
     });
 
-    // Al volver del link del mail (confirmar cuenta o recuperar contraseña)
+    // Al volver del link del mail para recuperar la contraseña (es el único link que se acepta)
     var vuelta = new URLSearchParams(location.hash.slice(1)), arranque = null;
     if (vuelta.get('error_description')) {
       history.replaceState(null, '', location.pathname); borrarSesion(); arranque = 'link-vencido';
-    } else if (vuelta.get('access_token')) {
+    } else if (vuelta.get('access_token') && vuelta.get('type') === 'recovery') {
       guardarSesion({ access_token: vuelta.get('access_token'), refresh_token: vuelta.get('refresh_token'), expires_in: +vuelta.get('expires_in') || 3600, user: { email: ADMIN } });
       history.replaceState(null, '', location.pathname);
-      if (vuelta.get('type') === 'recovery') arranque = 'clave';
+      arranque = 'clave';
     }
 
     $('salir').addEventListener('click', function () {

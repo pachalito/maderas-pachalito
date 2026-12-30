@@ -57,7 +57,7 @@
 </style>
 <script src="config.js?v=20261101b"></script>
 <script src="comun.js?v=20261230a" defer></script>
-<script src="admin.js?v=20261220b" defer></script>
+<script src="admin.js?v=20261230b" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -81,16 +81,14 @@
       <div class="tarjeta-admin" style="max-width:420px;margin:24px auto 0">
         <h1 style="font-size:26px" id="titulo-login">Iniciar sesión</h1>
         <form id="form-login">
-          <div class="campo"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required value="pachalitomaderas@gmail.com"></div>
+          <div class="campo"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
           <div class="campo" id="campo-clave"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required></div>
-          <div class="campo" id="campo-clave2" hidden><label for="clave2">Repetí la contraseña</label><input id="clave2" type="password" autocomplete="new-password"></div>
           <button type="submit" class="btn btn-principal btn-bloque" style="margin-top:18px" id="btn-login">Entrar</button>
         </form>
         <div id="msg-login" aria-live="polite"></div>
         <div style="display:flex;flex-direction:column;align-items:flex-start;margin-top:10px">
-          <button type="button" class="enlace" data-modo="crear" style="border:0;background:none;padding:0;cursor:pointer">Primera vez: crear mi cuenta</button>
           <button type="button" class="enlace" data-modo="olvide" style="border:0;background:none;padding:0;cursor:pointer">Olvidé mi contraseña</button>
-          <button type="button" class="enlace" data-modo="entrar" style="border:0;background:none;padding:0;cursor:pointer" hidden>Ya tengo cuenta: entrar</button>
+          <button type="button" class="enlace" data-modo="entrar" style="border:0;background:none;padding:0;cursor:pointer" hidden>Volver a iniciar sesión</button>
         </div>
       </div>
     </section>

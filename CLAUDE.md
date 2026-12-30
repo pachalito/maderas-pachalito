@@ -10,6 +10,10 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   admin (panel del dueño), dibujo (lista de cortes que llega por WhatsApp).
 - Productos y precios vienen de Supabase (tabla `productos`, vista pública `catalogo`).
   Se administran desde `admin.html` / `admin.js` (solo la cuenta del dueño puede editar).
+- Administración: solo entra la cuenta del dueño. Se sacó "crear cuenta" (dic. 2026, lo pidió; más adelante se
+  verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
+  apagado "Allow new users to sign up" (pendiente que el dueño lo confirme). Al cambiar de dirección el sitio, agregar
+  la nueva `…/admin.html` en Supabase → Authentication → URL Configuration, para que ande "Olvidé mi contraseña".
 - Los datos de contacto y algunos valores se configuran en `config.js`.
 - El pedido se guarda en el navegador del cliente y se manda por WhatsApp (`catalogo.js`,
   `comun.js`). No hay base de pedidos todavía.
