@@ -22,6 +22,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   `public`. Si se vuelve a crear la vista `catalogo` o se agrega una tabla (ej. pedidos), después hay que hacer
   `revoke all ... from public, anon, authenticated` y dar solo lo necesario (en `catalogo`, solo `select`).
 - `_headers`: protecciones que aplica Netlify (que nadie meta el sitio dentro de otra página). Tiene que ir en el zip.
+- Contador de visitas (dic. 2026): solo lo ve el dueño, en Administración → Visitas. `contarVisita` en `comun.js` llama a la
+  función `contar_visita` de Supabase, que suma en la tabla `visitas` (día, página, visitas, personas). El público no puede leer
+  ni tocar la tabla. Sin cookies ni datos de quien visita. No cuenta robots, `localhost`, ni aparatos donde entró el dueño.
 - Los datos de contacto y algunos valores se configuran en `config.js`.
 - El pedido se guarda en el navegador del cliente y se manda por WhatsApp (`catalogo.js`,
   `comun.js`). No hay base de pedidos todavía.
@@ -122,6 +125,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Revisión de seguridad y pedido de prueba con datos reales hechos el 30/12/2026: todo bien.
 - Secciones sin foto de producto: Diluyente, Penta, Soporte aire acondicionado, Soporte de columna, Fenólico, Melamina, Tablero.
 - Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
+- El dueño pidió (30/12/2026) no armar el zip de Netlify hasta terminar todos los cambios: guardar en GitHub y nada más.
 - Publicar en Netlify la versión con todos los cambios y probar con productos reales
   (precios de puntas y filos, lista de cortes, Excel).
 - Faltan fotos del sitio: portada y el resto de las categorías (`img/`, ver `img/LEEME.txt`).

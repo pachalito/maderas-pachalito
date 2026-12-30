@@ -95,6 +95,28 @@
   // Aviso de la calculadora de techos: va en el WhatsApp del pedido y en "Copiar lista"
   var AVISO_CALCULO = 'El cálculo es orientativo: la persona a cargo de la obra debe verificar cantidades y medidas. Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.';
 
+  // ---------- Contador de visitas (se ve solo en Administración) ----------
+  // Suma 1 a la página de hoy en Supabase. No guarda ningún dato de quien visita: en su navegador queda
+  // solo la fecha de la última visita, para contar a cada persona una vez por día.
+  // No cuenta robots, pruebas, ni los aparatos donde el dueño entró a Administración.
+  var PAGINAS_CONTADAS = ['index', 'productos', 'servicios', 'calculadora', 'contacto'];
+  function contarVisita() {
+    var pagina = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
+    if (PAGINAS_CONTADAS.indexOf(pagina) < 0 || !C.supabaseUrl) return;
+    if (navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent)) return;
+    if (/^(localhost|127\.|$)/.test(location.hostname)) return;
+    var hoy = new Date().toDateString(), nueva = false;
+    try {
+      if (localStorage.getItem('pachalito-no-contar')) return;
+      nueva = localStorage.getItem('pachalito-visita') !== hoy;
+      if (nueva) localStorage.setItem('pachalito-visita', hoy);
+    } catch (e) {}
+    fetch(C.supabaseUrl + '/rest/v1/rpc/contar_visita', {
+      method: 'POST', keepalive: true, headers: { apikey: C.supabaseKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_pagina: pagina, p_nueva: nueva })
+    }).catch(function () {});
+  }
+
   window.PACHALITO = {
     AVISO_CALCULO: AVISO_CALCULO,
     CAT_CON_FOTOS_DE_PRODUCTOS: CAT_CON_FOTOS_DE_PRODUCTOS, urlFoto: urlFoto, mosaico: mosaico,
@@ -106,5 +128,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     completarDatos();
     actualizarGlobo();
+    contarVisita();
   });
 })();

@@ -334,6 +334,58 @@
     });
   }
 
+  // ---------- Visitas ----------
+  var PAGINAS = { index: 'Inicio', productos: 'Productos y pedido', calculadora: 'Calculadora de techos', servicios: 'Servicios', contacto: 'Contacto' };
+  var DIAS_VISITAS = 30;
+  // Los últimos 30 días en hora argentina, del más viejo a hoy: '2026-12-30'
+  function ultimosDias() {
+    var hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var base = new Date(hoy + 'T12:00:00Z'), l = [];
+    for (var i = DIAS_VISITAS - 1; i >= 0; i--) l.push(new Date(base - i * 86400000).toISOString().slice(0, 10));
+    return l;
+  }
+  function diaCorto(d) { return +d.slice(8) + '/' + +d.slice(5, 7); }
+  function diaLargo(d) { return new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z')) + ' ' + diaCorto(d); }
+  function cuantas(n, uno, muchas) { return P.numero(n) + ' ' + (n === 1 ? uno : muchas); }
+  function pintarVisitas() {
+    var cont = $('visitas-cont'), dias = ultimosDias();
+    cont.innerHTML = '<p class="ayuda">Cargando…</p>';
+    rest('GET', 'visitas?select=dia,pagina,visitas,personas&dia=gte.' + dias[0]).then(function (filas) {
+      var porDia = {}, porPag = {};
+      dias.forEach(function (d) { porDia[d] = { p: 0, v: 0 }; });
+      filas.forEach(function (f) {
+        if (!porDia[f.dia]) return;
+        porDia[f.dia].p += f.personas; porDia[f.dia].v += f.visitas;
+        porPag[f.pagina] = (porPag[f.pagina] || 0) + f.visitas;
+      });
+      function total(n) { return dias.slice(-n).reduce(function (s, d) { return { p: s.p + porDia[d].p, v: s.v + porDia[d].v }; }, { p: 0, v: 0 }); }
+      function caja(t, n) { var x = total(n); return '<div><span>' + t + '</span><b>' + P.numero(x.p) + '</b><span>' + (x.p === 1 ? 'persona' : 'personas') + ' · ' + cuantas(x.v, 'página vista', 'páginas vistas') + '</span></div>'; }
+      var max = Math.max.apply(null, dias.map(function (d) { return porDia[d].p; }));
+      var h = '<div class="vis-totales">' + caja('Hoy', 1) + caja('Últimos 7 días', 7) + caja('Últimos 30 días', 30) + '</div>' +
+        '<p class="ayuda">Cada persona se cuenta una vez por día y por aparato. Si alguien entra dos días distintos, suma dos.</p>';
+      if (!total(DIAS_VISITAS).v) { cont.innerHTML = h + '<div class="mensaje info">Todavía no hay visitas registradas.</div>'; return; }
+      h += '<h3 class="vis-titulo">Personas por día</h3><div class="vis-grafico"><div class="vis-barras">' + dias.map(function (d) {
+        var x = porDia[d], txt = diaLargo(d) + ': ' + cuantas(x.p, 'persona', 'personas') + ', ' + cuantas(x.v, 'página vista', 'páginas vistas');
+        return '<button type="button" data-globo-vis="' + esc(txt) + '" aria-label="' + esc(txt) + '"><i style="height:' + (max && x.p ? Math.max(3, x.p / max * 100) : 0) + '%"></i></button>';
+      }).join('') + '</div><div class="vis-globo" hidden></div><div class="vis-ejes"><span>' + diaCorto(dias[0]) + '</span><span>Máximo en un día: ' + P.numero(max) + '</span><span>Hoy</span></div></div>';
+      h += '<h3 class="vis-titulo">Qué miran (últimos 30 días)</h3><table class="vis-tabla"><thead><tr><th>Página</th><th>Veces vista</th></tr></thead><tbody>' +
+        Object.keys(porPag).sort(function (a, b) { return porPag[b] - porPag[a]; }).map(function (p) { return '<tr><td>' + esc(PAGINAS[p] || p) + '</td><td>' + P.numero(porPag[p]) + '</td></tr>'; }).join('') + '</tbody></table>';
+      h += '<details style="margin-top:18px"><summary style="cursor:pointer;min-height:44px;display:list-item">Ver día por día</summary><table class="vis-tabla"><thead><tr><th>Día</th><th>Personas</th><th>Páginas vistas</th></tr></thead><tbody>' +
+        dias.slice().reverse().map(function (d) { return '<tr><td>' + esc(diaLargo(d)) + '</td><td>' + P.numero(porDia[d].p) + '</td><td>' + P.numero(porDia[d].v) + '</td></tr>'; }).join('') + '</tbody></table></details>';
+      cont.innerHTML = h;
+    }).catch(function (e) {
+      if (e && e.sinSesion) return;
+      cont.innerHTML = '<div class="mensaje ' + (e && e.status === 404 ? 'info">El contador todavía no está activado en Supabase.' : 'error">No se pudieron cargar las visitas. Probá de nuevo en un rato.') + '</div>';
+    });
+  }
+  function globoVisitas(e) {
+    var b = e.target.closest && e.target.closest('[data-globo-vis]'), g = document.querySelector('.vis-globo'); if (!g) return;
+    if (!b) { g.hidden = true; return; }
+    g.textContent = b.dataset.globoVis; g.hidden = false;
+    var ancho = g.parentNode.clientWidth, medio = g.offsetWidth / 2, x = b.offsetLeft + b.offsetWidth / 2;
+    g.style.left = Math.max(medio, Math.min(ancho - medio, x)) + 'px';
+  }
+
   // ================= Eventos =================
   function iniciarPanel() {
     mostrar('cargando');
@@ -345,6 +397,7 @@
       datos = d; porCodigo = {}; datos.forEach(function (r) { porCodigo[r.codigo] = r; });
       $('filtro-cat').innerHTML = '<option value="">Todas</option>' + unicos(datos.map(function (r) { return r.categoria; })).map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
       resumen(); pintarLista(); pintarNuevo(); mostrar('panel');
+      try { localStorage.setItem('pachalito-no-contar', '1'); } catch (e) {} // las visitas del dueño no se cuentan
     }).catch(function (e) {
       if (e && e.sinSesion) return;
       if (e && e.noEsAdmin) { mostrar('login'); msg('msg-login', 'error', 'Esta cuenta no puede administrar la página.'); return; }
@@ -419,12 +472,16 @@
       b.addEventListener('click', function () {
         document.querySelectorAll('[data-pestana]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
         document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== b.dataset.pestana; });
+        if (b.dataset.pestana === 'visitas') pintarVisitas();
       });
     });
 
     var t;
     ['buscar-admin'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { abierto = null; pintarLista(); }, 150); }); });
     ['filtro-cat', 'filtro-sinprecio', 'filtro-oculto', 'filtro-consultar'].forEach(function (id) { $(id).addEventListener('change', function () { abierto = null; pintarLista(); }); });
+
+    ['mouseover', 'focusin', 'click'].forEach(function (ev) { $('visitas-cont').addEventListener(ev, globoVisitas); });
+    $('visitas-cont').addEventListener('mouseleave', globoVisitas);
 
     var lista = $('lista-admin');
     // Precio rápido: se guarda al salir del casillero o con Enter

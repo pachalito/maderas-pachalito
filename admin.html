@@ -54,10 +54,26 @@
   .mensaje{padding:12px 14px;border-radius:12px;font-size:15px;margin-top:12px}
   .mensaje.ok{background:#E8F3EC;color:#1E5631}.mensaje.error{background:#FBEAEA;color:#8A0007}.mensaje.info{background:var(--arena);color:var(--suave)}
   .ayuda{font-size:14px;color:var(--suave);margin:6px 0 0}
+  .vis-totales{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+  .vis-totales>div{background:var(--arena);border-radius:12px;padding:12px 14px}
+  .vis-totales span{display:block;font-size:13px;color:var(--suave)}
+  .vis-totales b{display:block;font-size:30px;line-height:1.2}
+  .vis-titulo{font-family:var(--sans);font-size:16px;margin:24px 0 0}
+  .vis-grafico{position:relative;margin-top:40px}
+  .vis-barras{display:flex;align-items:flex-end;height:150px;border-bottom:1px solid var(--borde)}
+  .vis-barras button{flex:1 1 0;min-width:0;height:100%;padding:0 1px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+  .vis-barras i{display:block;width:100%;max-width:24px;background:var(--rojo);border-radius:4px 4px 0 0}
+  .vis-barras button:hover i,.vis-barras button:focus-visible i{background:var(--rojo-osc)}
+  .vis-ejes{display:flex;justify-content:space-between;font-size:13px;color:var(--suave);margin-top:6px}
+  .vis-globo{position:absolute;bottom:calc(100% + 4px);transform:translateX(-50%);background:var(--texto);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;pointer-events:none}
+  .vis-tabla{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+  .vis-tabla th,.vis-tabla td{padding:8px 4px;border-bottom:1px solid var(--linea);text-align:right;font-variant-numeric:tabular-nums}
+  .vis-tabla th:first-child,.vis-tabla td:first-child{text-align:left}
+  .vis-tabla th{font-size:13px;font-weight:600;color:var(--suave)}
 </style>
 <script src="config.js?v=20261101b"></script>
-<script src="comun.js?v=20261230a" defer></script>
-<script src="admin.js?v=20261230c" defer></script>
+<script src="comun.js?v=20261230d" defer></script>
+<script src="admin.js?v=20261230d" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -115,6 +131,7 @@
         <button type="button" role="tab" aria-selected="false" data-pestana="lista">Cambiar muchos precios</button>
         <button type="button" role="tab" aria-selected="false" data-pestana="fotos">Subir muchas fotos</button>
         <button type="button" role="tab" aria-selected="false" data-pestana="nuevo">Agregar producto</button>
+        <button type="button" role="tab" aria-selected="false" data-pestana="visitas">Visitas</button>
       </div>
 
       <div data-panel="buscar">
@@ -168,6 +185,14 @@
           <h2 style="font-size:22px">Agregar producto</h2>
           <p class="ayuda">Si es una medida nueva de un producto que ya existe, conviene buscar uno parecido y tocar <b>Duplicar</b>: se copian todos los datos y solo cambiás lo distinto.</p>
           <div id="form-nuevo-cont"></div>
+        </div>
+      </div>
+
+      <div data-panel="visitas" hidden>
+        <div class="tarjeta-admin">
+          <h2 style="font-size:22px">Visitas al sitio</h2>
+          <p class="ayuda">Solo lo ves vos. No cuenta los aparatos donde entraste a Administración.</p>
+          <div id="visitas-cont" aria-live="polite"></div>
         </div>
       </div>
     </section>
