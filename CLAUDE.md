@@ -21,6 +21,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   las modifica el dueño (reglas con `es_admin()`). OJO: Supabase da todos los permisos a lo que se crea nuevo en
   `public`. Si se vuelve a crear la vista `catalogo` o se agrega una tabla (ej. pedidos), después hay que hacer
   `revoke all ... from public, anon, authenticated` y dar solo lo necesario (en `catalogo`, solo `select`).
+- `_headers`: protecciones que aplica Netlify (que nadie meta el sitio dentro de otra página). Tiene que ir en el zip.
 - Los datos de contacto y algunos valores se configuran en `config.js`.
 - El pedido se guarda en el navegador del cliente y se manda por WhatsApp (`catalogo.js`,
   `comun.js`). No hay base de pedidos todavía.

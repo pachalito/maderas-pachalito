@@ -124,7 +124,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // CSV: separado por ";" y con coma decimal, como lo espera Excel en Argentina
-  function celda(v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  // Un texto que empieza con = + - @ Excel lo tomaría como fórmula: se le pone un ' adelante (el link lo puede armar cualquiera)
+  function celda(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v) && !/^[+\-]?[\d\s()\-]*$/.test(v)) v = "'" + v; return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   document.getElementById('csv').onclick = function () {
     var filas = CABECERA.concat(CABECERA.length ? [[]] : [], [['Material', 'Cantidad', 'Ancho (cm)', 'Largo (cm)', 'Puntas redondas', 'Filo matado']]);
     cortes.forEach(function (c) { var d = datosPieza(c); filas.push([c.nombre, num(c.cant), num(c.a), num(c.l), d.puntas, d.bordes]); });
