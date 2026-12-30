@@ -14,6 +14,10 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
   apagado "Allow new users to sign up" (pendiente que el dueño lo confirme). Al cambiar de dirección el sitio, agregar
   la nueva `…/admin.html` en Supabase → Authentication → URL Configuration, para que ande "Olvidé mi contraseña".
+- Permisos de Supabase (revisados el 30/12/2026): `catalogo` es solo lectura para el público; `productos` y las fotos solo
+  las modifica el dueño (reglas con `es_admin()`). OJO: Supabase da todos los permisos a lo que se crea nuevo en
+  `public`. Si se vuelve a crear la vista `catalogo` o se agrega una tabla (ej. pedidos), después hay que hacer
+  `revoke all ... from public, anon, authenticated` y dar solo lo necesario (en `catalogo`, solo `select`).
 - Los datos de contacto y algunos valores se configuran en `config.js`.
 - El pedido se guarda en el navegador del cliente y se manda por WhatsApp (`catalogo.js`,
   `comun.js`). No hay base de pedidos todavía.
