@@ -14,6 +14,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
   apagado "Allow new users to sign up" (pendiente que el dueño lo confirme). Al cambiar de dirección el sitio, agregar
   la nueva `…/admin.html` en Supabase → Authentication → URL Configuration, para que ande "Olvidé mi contraseña".
+- El email del dueño NO va en el código ni en estas notas (repo público). Quién administra lo decide solo la función
+  `es_admin()` de Supabase; `admin.js` le pregunta al entrar. El 30/12/2026 el dueño pidió cambiar su mail de ingreso:
+  usuario nuevo en Authentication → Users, agregarlo a `es_admin()`, probar y recién después sacar el viejo.
 - Permisos de Supabase (revisados el 30/12/2026): `catalogo` es solo lectura para el público; `productos` y las fotos solo
   las modifica el dueño (reglas con `es_admin()`). OJO: Supabase da todos los permisos a lo que se crea nuevo en
   `public`. Si se vuelve a crear la vista `catalogo` o se agrega una tabla (ej. pedidos), después hay que hacer

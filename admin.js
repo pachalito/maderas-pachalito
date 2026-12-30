@@ -1,7 +1,7 @@
 // Maderas Pachalito — página de administración
 (function () {
   var C = window.CONFIG, P = window.PACHALITO, esc = P.esc, pesos = P.pesos;
-  var SES = 'pachalito-admin', ADMIN = 'pachalitomaderas@gmail.com', BUCKET = 'productos';
+  var SES = 'pachalito-admin', BUCKET = 'productos';
   var CATEGORIAS = ['Maderas', 'Machimbres', 'Molduras', 'Placas y tableros', 'Chapas y perfiles', 'Decks y revestimientos', 'Aislantes', 'Protectores y barnices', 'Clavos y fijaciones', 'Herrajes y soportes', 'Muebles'];
   var UNIDADES = ['unidad', 'metro', 'm²', 'kg', 'rollo', 'placa'];
   var datos = [], porCodigo = {}, abierto = null, listaRevisada = null;
@@ -10,7 +10,7 @@
   // ================= Sesión =================
   function sesion() { try { return JSON.parse(localStorage.getItem(SES)); } catch (e) { return null; } }
   function guardarSesion(d) {
-    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + (d.expires_in || 3600) * 1000, email: (d.user && d.user.email) || (sesion() || {}).email };
+    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + (d.expires_in || 3600) * 1000 };
     try { localStorage.setItem(SES, JSON.stringify(s)); } catch (e) {}
     return s;
   }
@@ -337,12 +337,17 @@
   // ================= Eventos =================
   function iniciarPanel() {
     mostrar('cargando');
-    return cargarTodo().then(function (d) {
+    // Quién es el dueño lo decide Supabase (función es_admin); el email no está escrito en el sitio
+    return rest('POST', 'rpc/es_admin', {}).then(function (esDueno) {
+      if (esDueno !== true) { borrarSesion(); throw { noEsAdmin: true }; }
+      return cargarTodo();
+    }).then(function (d) {
       datos = d; porCodigo = {}; datos.forEach(function (r) { porCodigo[r.codigo] = r; });
       $('filtro-cat').innerHTML = '<option value="">Todas</option>' + unicos(datos.map(function (r) { return r.categoria; })).map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
       resumen(); pintarLista(); pintarNuevo(); mostrar('panel');
     }).catch(function (e) {
       if (e && e.sinSesion) return;
+      if (e && e.noEsAdmin) { mostrar('login'); msg('msg-login', 'error', 'Esta cuenta no puede administrar la página.'); return; }
       mostrar('login'); msg('msg-login', 'error', 'No se pudieron cargar los productos. Si Supabase está pausado, reactivalo desde supabase.com y volvé a entrar.');
     });
   }
@@ -372,15 +377,13 @@
     $('form-login').addEventListener('submit', function (e) {
       e.preventDefault();
       var email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
-      if (email !== ADMIN) { msg('msg-login', 'error', modo === 'olvide' ? 'Ese email no puede administrar la página.' : 'Email o contraseña incorrectos.'); return; }
       msg('msg-login', 'info', modo === 'entrar' ? 'Entrando…' : 'Enviando…');
       if (modo === 'olvide') {
         post('recover?redirect_to=' + encodeURIComponent(volver), { email: email }).then(function () {
-          msg('msg-login', 'ok', '✓ Te mandamos un mail a <b>' + esc(email) + '</b> con un link para elegir una contraseña nueva. Si no llega, mirá en Spam.');
+          msg('msg-login', 'ok', '✓ Si <b>' + esc(email) + '</b> es la cuenta de administración, te llega un mail con un link para elegir una contraseña nueva. Si no llega, mirá en Spam.');
         }).catch(function (err) { msg('msg-login', 'error', textoAuth(err)); });
       } else {
         auth('password', { email: email, password: clave }).then(function (d) {
-          if ((d.user && d.user.email || '').toLowerCase() !== ADMIN) { msg('msg-login', 'error', 'Esta cuenta no tiene permiso para administrar la página.'); return; }
           guardarSesion(d); $('clave').value = ''; msg('msg-login', '', ''); iniciarPanel();
         }).catch(function (err) { msg('msg-login', 'error', textoAuth(err)); });
       }
@@ -402,7 +405,7 @@
     if (vuelta.get('error_description')) {
       history.replaceState(null, '', location.pathname); borrarSesion(); arranque = 'link-vencido';
     } else if (vuelta.get('access_token') && vuelta.get('type') === 'recovery') {
-      guardarSesion({ access_token: vuelta.get('access_token'), refresh_token: vuelta.get('refresh_token'), expires_in: +vuelta.get('expires_in') || 3600, user: { email: ADMIN } });
+      guardarSesion({ access_token: vuelta.get('access_token'), refresh_token: vuelta.get('refresh_token'), expires_in: +vuelta.get('expires_in') || 3600 });
       history.replaceState(null, '', location.pathname);
       arranque = 'clave';
     }
