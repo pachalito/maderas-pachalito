@@ -149,6 +149,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   Los zips que ya se le mandaron quedaron viejos (no tienen el contador de visitas): hay que armar uno nuevo.
   El zip lleva todo menos `.git`, `.gitignore`, `CLAUDE.md` e `img/LEEME.txt`. Incluir `_headers`.
   Si ya tiene un sitio en Netlify, se arrastra en Deploys de ese sitio ("drop" crea uno nuevo).
+- **ANTES de armar el archivo final, PREGUNTARLE dónde lo va a subir** (lo pidió él, 31/12/2026) y con cuál versión se queda.
+  Netlify: va con `_headers`, sin cambios. Hostinger: hay que hacer un `.htaccess` con las mismas protecciones. Otro lugar: ver qué usa.
 - Dónde publicar, sin decidir. Quiere un mail con su dominio y pensó en Hostinger por el costo. Se le recomendó Netlify
   gratis + Zoho Mail gratis (5 casillas, solo desde la app o la web de Zoho). Falta que diga si le sirve o si necesita verlo en
   Gmail. Hostinger: oferta pagando 4 años, renovación cara, y el mail quizás gratis solo el primer año (que lo consulte).
