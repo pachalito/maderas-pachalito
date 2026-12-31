@@ -121,18 +121,27 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Si cambia la dirección del sitio, los links de dibujos ya enviados por WhatsApp dejan de abrir:
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
-## Pendientes (actualizar cuando se resuelvan)
-- Revisión de seguridad y pedido de prueba con datos reales hechos el 30/12/2026: todo bien.
-- Secciones sin foto de producto: Diluyente, Penta, Soporte aire acondicionado, Soporte de columna, Fenólico, Melamina, Tablero.
+## Pendientes (actualizado el 31/12/2026)
+- El dueño pidió no armar el zip de Netlify hasta terminar todos los cambios: guardar en GitHub y nada más.
+  Los zips que ya se le mandaron quedaron viejos (no tienen el contador de visitas): hay que armar uno nuevo.
+  El zip lleva todo menos `.git`, `.gitignore`, `CLAUDE.md` e `img/LEEME.txt`. Incluir `_headers`.
+  Si ya tiene un sitio en Netlify, se arrastra en Deploys de ese sitio ("drop" crea uno nuevo).
+- Dónde publicar, sin decidir. Quiere un mail con su dominio y pensó en Hostinger por el costo. Se le recomendó Netlify
+  gratis + Zoho Mail gratis (5 casillas, solo desde la app o la web de Zoho). Falta que diga si le sirve o si necesita verlo en
+  Gmail. Hostinger: oferta pagando 4 años, renovación cara, y el mail quizás gratis solo el primer año (que lo consulte).
+  Si elige Hostinger: crear un `.htaccess` equivalente a `_headers` y subir todo a `public_html`.
+- Dominio: todavía no lo compró. Recomendado el .com.ar en nic.ar, a su nombre. Al tenerlo: conectarlo y agregar
+  la dirección nueva de `admin.html` en Supabase (Authentication → URL Configuration).
+- Mail de ingreso a Administración: se le pasaron los pasos para cambiarlo y dijo "listo"; confirmar que sacó el viejo de
+  `es_admin()` y que borró ese usuario.
+- Verificación en dos pasos: la hizo en el mail; faltaba confirmar Supabase, GitHub y Netlify.
+- Contador de visitas: activado en Supabase y comprobado que el público no puede leerlo. Falta que él vea que suma.
 - Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
-- El dueño pidió (30/12/2026) no armar el zip de Netlify hasta terminar todos los cambios: guardar en GitHub y nada más.
-- Publicar en Netlify la versión con todos los cambios y probar con productos reales
-  (precios de puntas y filos, lista de cortes, Excel).
-- Faltan fotos del sitio: portada y el resto de las categorías (`img/`, ver `img/LEEME.txt`).
-- Hay varios cambios sin publicar en Netlify (fotos de categorías, foto de tornillos, listones en
-  Saligna, filtro de ancho en vigas). Las mejoras de Administración (compartir foto, foto de grupo a
-  todas las medidas) se usan desde la versión de GitHub Pages, que el dueño ya tiene activa:
-  https://pachalito.github.io/maderas-pachalito/admin.html. El dueño dijo "todavía no" a publicar.
+- Preguntado y sin respuesta: si los listones y las demás maderas también muestran Bruto primero.
+- Secciones sin foto de producto: Diluyente, Penta, Soporte aire acondicionado, Soporte de columna, Fenólico, Melamina, Tablero.
+- Faltan la foto de portada y las de Maderas, Machimbres, Chapas y perfiles y Muebles (`img/`, ver `img/LEEME.txt`).
+  Estas cuatro se podrían armar con fotos de productos, como Aislantes (se le ofreció).
+- Hecho el 30/12/2026: revisión de seguridad y pedido de prueba con datos reales (precio de punta, lista de cortes, Excel), bien.
 
 ## Ideas conversadas y no hechas
 - Vista previa al compartir por WhatsApp (Open Graph) y datos de negocio local para Google.
