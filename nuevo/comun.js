@@ -75,9 +75,12 @@
     document.querySelectorAll('[data-anio]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
   }
 
-  // Fotos que todavía no se subieron: se ocultan sin dejar el ícono roto
+  // Fotos que no cargan: se sacan (data-si-falla="quitar") o prueban con la foto general ("otra", en catalogo.js).
+  // Va acá y no en cada imagen porque la política de seguridad no permite código adentro del HTML.
   document.addEventListener('error', function (e) {
-    var t = e.target;
+    var t = e.target, falla = t && t.tagName === 'IMG' && t.getAttribute('data-si-falla');
+    if (falla === 'quitar') t.remove();
+    else if (falla === 'otra' && window.fotoFalla) window.fotoFalla(t);
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-opcional')) t.style.visibility = 'hidden';
   }, true);
 
@@ -97,7 +100,7 @@
       if (secciones[p]) resto.push(url); else { secciones[p] = 1; primeras.push(url); }
     });
     var urls = primeras.concat(resto).filter(function (u, i, t) { return t.indexOf(u) === i; }).slice(0, max || 4);
-    return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('');
+    return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" data-si-falla="quitar">'; }).join('');
   }
 
   // Aviso de la calculadora de techos: va en el WhatsApp del pedido y en "Copiar lista"

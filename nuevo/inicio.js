@@ -14,9 +14,13 @@ document.addEventListener('DOMContentLoaded', function () {
   $('categorias').innerHTML = CATEGORIAS.map(function (c) {
     var varias = P.CAT_CON_FOTOS_DE_PRODUCTOS.indexOf(c) >= 0;
     return '<a href="' + ir(c) + '"><span class="foto' + (varias ? ' varias' : '') + '" id="foto-' + slug(c) + '">' +
-      (varias ? '' : D.categoria(c) || '<img src="img/cat-' + slug(c) + '.jpg" alt="" loading="lazy" onerror="this.remove()">') +
+      (varias ? '' : D.categoria(c) || '<img src="img/cat-' + slug(c) + '.jpg" alt="" loading="lazy" data-si-falla="quitar">') +
       '</span><b>' + c + '</b><small data-cuenta="' + c + '">&nbsp;</small></a>';
   }).join('') + '<a class="ver-todo" href="productos.html">Ver todos los productos</a>';
+
+  $('buscar-inicio').addEventListener('submit', function (e) {
+    e.preventDefault(); location.href = 'productos.html#q=' + encodeURIComponent($('q').value);
+  });
 
   // Cantidades, espesores y fotos: salen del catálogo. Si no carga, la página se ve igual, sin los números.
   function pagina(desde) {

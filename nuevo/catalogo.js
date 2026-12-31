@@ -250,7 +250,7 @@
       var slug = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       var varias = P.CAT_CON_FOTOS_DE_PRODUCTOS.indexOf(c) >= 0;
       h += '<a href="' + hash({ c: c }) + '"><span class="foto' + (varias ? ' varias' : '') + '">' +
-        (varias ? P.mosaico(deCat, 3) : D.categoria(c) || '<img src="img/cat-' + slug + '.jpg" alt="" loading="lazy" onerror="this.remove()">') +
+        (varias ? P.mosaico(deCat, 3) : D.categoria(c) || '<img src="img/cat-' + slug + '.jpg" alt="" loading="lazy" data-si-falla="quitar">') +
         '</span><b>' + esc(c) + '</b><small>' + cuantos(n) + '</small></a>';
     });
     return h + '</div>';
@@ -285,7 +285,7 @@
       var pista = f.length + (f.length === 1 ? ' opción' : ' opciones') + (esp.length && MADERA_CAT[cat] ? ' · ' + esp.length + (esp.length === 1 ? ' espesor' : ' espesores') : '') + (min != null ? ' · desde ' + pesos(min) : ' · precio a consultar');
       var foto = FOTO_EN_LISTA[cat] ? fotoSeccion(cat, p) : '';
       h += '<a href="' + hash({ c: cat, p: p }) + '"><span class="con-foto">' +
-        (foto ? '<span><img class="mini-cat" src="' + esc(foto) + '" alt="" loading="lazy" onerror="fotoFalla(this)"></span>' : '') +
+        (foto ? '<span><img class="mini-cat" src="' + esc(foto) + '" alt="" loading="lazy" data-si-falla="otra"></span>' : '') +
         '<span><span class="nombre">' + esc(p) + '</span><br><span class="pista">' + esc(pista) + '</span></span></span>' + flecha() + '</a>';
     });
     return h + '</div>';
@@ -319,7 +319,7 @@
 
     var h = migas([[cat, hash({ c: cat })]].concat(padre ? [[padre, hash({ c: cat, p: padre })]] : [], [[prod]])) +
       '<div class="encabezado-producto">' +
-      (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(prod + (desc ? ' ' + desc : '')) + '" aria-label="Ver foto grande de ' + esc(prod) + '""><img class="foto-producto" src="' + esc(foto) + '" alt="" onerror="fotoFalla(this)"></button>' : '') +
+      (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(prod + (desc ? ' ' + desc : '')) + '" aria-label="Ver foto grande de ' + esc(prod) + '""><img class="foto-producto" src="' + esc(foto) + '" alt="" data-si-falla="otra"></button>' : '') +
       '<div><h1 class="titulo-vista">' + esc(prod) + '</h1>' + (desc ? '<p class="subtitulo" style="margin:0">' + esc(desc) + '</p>' : '') + '</div></div>';
     // Las subcategorías van al final, debajo de los precios
     var subsHtml = subs.length ? '<div class="filas subcategorias">' + subs.map(function (s) {
@@ -343,7 +343,7 @@
     if (esCorte(r)) return filaCorte(r, izqHtml);
     var n = enPedido(r.codigo), u = unidadTxt(r.unidad) || 'u.', id = 'q-' + r.codigo.replace(/[^A-Za-z0-9]/g, '_'), foto = fotoUrl(r);
     return '<div class="item-precio">' +
-      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" onerror="fotoFalla(this)"></button>' : '') + '<div class="izq">' + izqHtml + '</div>' +
+      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') + '<div class="izq">' + izqHtml + '</div>' +
       '<span class="precio">' + precioTxt(r) + '</span></div>' +
       '<div class="fila2">' +
       '<div class="cantidad chica"><button type="button" data-paso="-1" data-para="' + esc(r.codigo) + '" aria-label="Restar uno">−</button>' +
@@ -360,7 +360,7 @@
     var cortes = P.leerPedido().filter(function (x) { return x.base === r.codigo; });
     var nCortes = cortes.reduce(function (s, x) { return s + x.cant; }, 0);
     return '<div class="item-precio corte">' +
-      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" onerror="fotoFalla(this)"></button>' : '') +
+      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') +
       '<div class="izq">' + izqHtml + '<span class="cod">Corte a medida · precio por m²</span><span class="cod">Corte máximo: ' + maxTxt(placaDe(r)) + ' (placa entera)</span>' + (nCortes ? '<span class="en-pedido">' + nCortes + (nCortes === 1 ? ' corte' : ' cortes') + ' en el pedido</span>' : '') + '</div>' +
       '<span class="precio">' + precioTxt(r) + '</span></div>' +
       '<div class="calc-corte" data-calc="' + esc(r.codigo) + '">' +
@@ -493,7 +493,7 @@
   function vistaPedido() {
     pintarLateral(null, null);
     var items = P.leerPedido();
-    var h = '<div class="migas"><a href="javascript:history.back()">‹ Seguir comprando</a></div><h1 class="titulo-vista">Tu pedido</h1>';
+    var h = '<div class="migas"><a href="productos.html#" data-volver>‹ Seguir comprando</a></div><h1 class="titulo-vista">Tu pedido</h1>';
     if (!items.length) return h + '<p class="aviso">Tu pedido está vacío. <a href="productos.html">Ver productos</a></p>';
     items.forEach(function (x) {
       var u = x.m2 ? 'u.' : unidadTxt(x.unidad);
@@ -501,7 +501,7 @@
       var det = x.m2 ? m2Txt(x.m2) + ' m² c/u · ' + (x.precio == null ? 'precio a consultar' : pesos(x.precio) + ' /m²') + (x.recargo ? ' · ' + chicaTxt(x.recargo) : '') + (extraTxt(x) ? ' · ' + extraTxt(x) : '')
         : esc(x.codigo) + ' · ' + (x.precio == null ? 'precio a consultar' : pesos(x.precio) + sufijo(x.unidad));
       h += '<div class="pedido-item"><div class="arriba">' +
-        (f ? '<button type="button" class="btn-foto" data-ver="' + esc(f) + '" data-titulo="' + esc(x.nombre) + '" aria-label="Ver foto grande de ' + esc(x.nombre) + '"><img class="mini-prod" src="' + esc(f) + '" alt="" loading="lazy" onerror="fotoFalla(this)"></button>' : '') +
+        (f ? '<button type="button" class="btn-foto" data-ver="' + esc(f) + '" data-titulo="' + esc(x.nombre) + '" aria-label="Ver foto grande de ' + esc(x.nombre) + '"><img class="mini-prod" src="' + esc(f) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') +
         '<div class="txt"><div>' + esc(nombreItem(x)) + '</div><div class="det">' + det + '</div>' +
         (x.forma ? '<div class="forma-pedido">' + dibujoSVG(x.a, x.l, x.forma) + '<span>' + esc(x.formaTxt || '') + '</span></div>' : '') +
         '</div><b class="precio">' + subtotalTxt(x) + '</b></div>' +
@@ -663,6 +663,9 @@
       } else if (b.hasAttribute('data-vaciar')) {
         if (confirm('¿Vaciar todo el pedido?')) { P.guardarPedido([]); render(true); }
       }
+    });
+    cont.addEventListener('click', function (e) {
+      if (e.target.closest('[data-volver]') && history.length > 1) { e.preventDefault(); history.back(); }
     });
     cont.addEventListener('change', function (e) {
       if (e.target.name === 'entrega') {

@@ -10,6 +10,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   admin (panel del dueño), dibujo (lista de cortes que llega por WhatsApp).
 - Productos y precios vienen de Supabase (tabla `productos`, vista pública `catalogo`).
   Se administran desde `admin.html` / `admin.js` (solo la cuenta del dueño puede editar).
+- La sesión de Administración vence a las 12 horas de entrar (`MAX_SESION` en `admin.js`), y se anula en Supabase.
 - Administración: solo entra la cuenta del dueño. Se sacó "crear cuenta" (dic. 2026, lo pidió; más adelante se
   verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
   apagado "Allow new users to sign up" (verificado el 30/12/2026). Al cambiar de dirección el sitio, agregar
@@ -43,6 +44,12 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   "Calculá tu techo"; sin cartel de "Hoy abierto"; con "Cómo hacés tu pedido" en tres pasos.
 - Si la aprueba: pasar `nuevo/` a la raíz (guardando antes la actual en una rama), `../admin.html` → `admin.html`, sacar los
   `noindex` (menos el de `dibujo.html`) y la línea de `/nuevo/` en `contarVisita`. Si no le gusta: borrar `nuevo/`.
+- Seguridad (31/12/2026, pedida por él): cada página de `nuevo/` lleva una política de contenido (CSP) en un `<meta>`. No permite código
+  adentro del HTML: nada de `<script>` con código, `onclick=`, `onerror=` ni links `javascript:`; va en un `.js` (fotos que fallan:
+  `data-si-falla`). Si se usa un servicio nuevo (otro mapa, pagos), agregarlo a la CSP de las 6 páginas o queda bloqueado.
+  `nuevo/_headers` reemplaza al de la raíz al aprobarla. `admin.html` no lleva CSP estricta: usa `onerror=`.
+- Revisión de 18 puntos: solo se hicieron cabeceras y sesión. Quedaron para más adelante, sin urgencia: límite al contador de visitas
+  y validación de precio y nombre en Supabase (con SQL). Sugerido: pasar el repositorio a privado después de publicar (corta GitHub Pages).
 - Hasta que decida, `nuevo/` NO va en el zip de Netlify.
 - Las fotos de Maderas, Machimbres, Chapas y Muebles no existen en Supabase (los artículos tienen el nombre, pero el archivo no
   está): por eso ahí van dibujos. Sin respuesta: si corta fenólico a medida (Servicios no lo nombra) y si vende melamina de 3 mm.

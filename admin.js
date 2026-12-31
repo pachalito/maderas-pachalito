@@ -9,8 +9,10 @@
 
   // ================= Sesión =================
   function sesion() { try { return JSON.parse(localStorage.getItem(SES)); } catch (e) { return null; } }
-  function guardarSesion(d) {
-    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + (d.expires_in || 3600) * 1000 };
+  // La sesión dura como máximo 12 horas desde que se entró con la contraseña (después hay que volver a entrar)
+  var MAX_SESION = 12 * 60 * 60 * 1000;
+  function guardarSesion(d, inicio) {
+    var s = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + (d.expires_in || 3600) * 1000, inicio: inicio || Date.now() };
     try { localStorage.setItem(SES, JSON.stringify(s)); } catch (e) {}
     return s;
   }
@@ -21,11 +23,27 @@
       method: 'POST', headers: { apikey: C.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
   }
+  // Avisa a Supabase que esta sesión terminó, para que no se pueda volver a usar
+  function anularSesion(s, alcance) {
+    if (!s) return;
+    var t = s.expira - Date.now() > 10000 ? Promise.resolve(s.access_token) : auth('refresh_token', { refresh_token: s.refresh_token }).then(function (d) { return d.access_token; });
+    t.then(function (x) { return fetch(C.supabaseUrl + '/auth/v1/logout?scope=' + (alcance || 'local'), { method: 'POST', headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + x } }); }).catch(function () {});
+  }
+  function vencida(s) { return !!s && !(Date.now() - s.inicio < MAX_SESION); }
+  // Si pasaron las 12 horas, cierra la sesión y pide entrar de nuevo
+  function cerrarSiVencio() {
+    var s = sesion();
+    if (!vencida(s)) return false;
+    borrarSesion(); anularSesion(s); datos = []; porCodigo = {}; abierto = null; $('lista-admin').innerHTML = '';
+    mostrar('login'); msg('msg-login', 'info', 'Por seguridad, la sesión se cierra a las 12 horas. Volvé a entrar.');
+    return true;
+  }
   function token() {
+    if (cerrarSiVencio()) return Promise.reject({ sinSesion: true });
     var s = sesion();
     if (!s) return Promise.reject({ sinSesion: true });
     if (s.expira - Date.now() > 60000) return Promise.resolve(s.access_token);
-    return auth('refresh_token', { refresh_token: s.refresh_token }).then(function (d) { return guardarSesion(d).access_token; })
+    return auth('refresh_token', { refresh_token: s.refresh_token }).then(function (d) { return guardarSesion(d, s.inicio).access_token; })
       .catch(function () { borrarSesion(); mostrar('login'); throw { sinSesion: true }; });
   }
 
@@ -464,9 +482,10 @@
     }
 
     $('salir').addEventListener('click', function () {
-      token().then(function (t) { return fetch(C.supabaseUrl + '/auth/v1/logout', { method: 'POST', headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + t } }); }).catch(function () {});
-      borrarSesion(); datos = []; mostrar('login');
+      var s = sesion(); borrarSesion(); anularSesion(s, 'global'); datos = []; mostrar('login');
     });
+    setInterval(cerrarSiVencio, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) cerrarSiVencio(); });
 
     document.querySelectorAll('[data-pestana]').forEach(function (b) {
       b.addEventListener('click', function () {
