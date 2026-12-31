@@ -31,6 +31,22 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Al cambiar CSS o JS, subir la versión `?v=AAAAMMDDx` en todos los `.html`.
 - El repositorio es PÚBLICO: nunca subir claves secretas ni datos privados.
 
+## Diseño nuevo en prueba (carpeta `nuevo/`, 31/12/2026)
+- El dueño pidió dejar la página actual como está y armar otra aparte con el diseño nuevo, para poder volver atrás.
+  La actual sigue en la raíz, sin cambios. La nueva está completa en `nuevo/` (menos Administración, que es la misma: `../admin.html`).
+  Se ve en https://pachalito.github.io/maderas-pachalito/nuevo/ (con `noindex`, y no suma al contador de visitas).
+- `nuevo/nuevo.css` se carga después de `estilos.css` y cambia el aspecto. `dibujos.js`: techo, tablero, cantos de placas y maderas
+  (SVG). `inicio.js`: arma el inicio con el catálogo. Letras propias en `nuevo/fonts/` (sin Google Fonts).
+- `catalogo.js` y `comun.js` de `nuevo/` son copias con pocos cambios (portada de Productos, barra del pedido en celular).
+  Mientras existan las dos versiones, un arreglo de funcionamiento o de `config.js` hay que hacerlo EN LAS DOS.
+- Decidido por él: el inicio lleva el techo primero y después placas y tableros con mucho lugar; sin botón de placas al lado de
+  "Calculá tu techo"; sin cartel de "Hoy abierto"; con "Cómo hacés tu pedido" en tres pasos.
+- Si la aprueba: pasar `nuevo/` a la raíz (guardando antes la actual en una rama), `../admin.html` → `admin.html`, sacar los
+  `noindex` (menos el de `dibujo.html`) y la línea de `/nuevo/` en `contarVisita`. Si no le gusta: borrar `nuevo/`.
+- Hasta que decida, `nuevo/` NO va en el zip de Netlify.
+- Las fotos de Maderas, Machimbres, Chapas y Muebles no existen en Supabase (los artículos tienen el nombre, pero el archivo no
+  está): por eso ahí van dibujos. Sin respuesta: si corta fenólico a medida (Servicios no lo nombra) y si vende melamina de 3 mm.
+
 ## Cómo probar desde el contenedor de Claude
 - En el entorno "maderas-pachalito" sí hay acceso de LECTURA al catálogo de Supabase y a GitHub Pages (en otros, no).
 - Servir el sitio con `python3 -m http.server 8765 -d <repo>` y probar con Playwright,
