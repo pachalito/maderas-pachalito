@@ -138,7 +138,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
 ## Pendientes (actualizado el 31/12/2026)
-- PUBLICACIÓN (1/1/2027): eligió Netlify, por ahora, y la versión nueva. Ya tiene dominio (falta que diga cuál y dónde lo compró). Se le
+- PUBLICACIÓN (1/1/2027): eligió Netlify, por ahora, y la versión nueva. Dominio: pachalito.com.ar (nic.ar). Sitio en Netlify:
+  `web-pachalito` (web-pachalito.netlify.app), ya subido, con Netlify DNS (dns1 a dns4.p01.nsone.net) cargado en nic.ar el 1/1/2027. Se le
   armó el zip y se le pasaron los pasos: subir a Netlify, dominio con Netlify DNS, delegar, y agregar la dirección en Supabase
   (Authentication → URL Configuration: Site URL y `https://DOMINIO/admin.html`). Falta que confirme que quedó andando.
   Para actualizar: preguntarle si sigue en Netlify; arrastrar el zip nuevo en Deploys de ESE sitio ("drop" crea otro).
