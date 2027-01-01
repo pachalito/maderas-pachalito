@@ -37,6 +37,14 @@
       el.textContent = n;
       el.hidden = n === 0;
     });
+    // Barra "Ver pedido" del celular en Inicio, Servicios y Contacto (en Productos la maneja catalogo.js)
+    var barra = document.querySelector('[data-barra-pedido]'), items = leerPedido(), total = totalPedido(items);
+    if (barra) {
+      barra.hidden = n === 0;
+      barra.querySelector('small').textContent = n + (n === 1 ? ' producto' : ' productos') + ' en el pedido';
+      barra.querySelector('b').textContent = total ? pesos(total) : 'A consultar';
+      document.body.classList.toggle('con-barra', n > 0);
+    }
   }
 
   // Completa los datos de contacto desde config.js
@@ -67,9 +75,12 @@
     document.querySelectorAll('[data-anio]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
   }
 
-  // Fotos que todavía no se subieron: se ocultan sin dejar el ícono roto
+  // Fotos que no cargan: se sacan (data-si-falla="quitar") o prueban con la foto general ("otra", en catalogo.js).
+  // Va acá y no en cada imagen porque la política de seguridad no permite código adentro del HTML.
   document.addEventListener('error', function (e) {
-    var t = e.target;
+    var t = e.target, falla = t && t.tagName === 'IMG' && t.getAttribute('data-si-falla');
+    if (falla === 'quitar') t.remove();
+    else if (falla === 'otra' && window.fotoFalla) window.fotoFalla(t);
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-opcional')) t.style.visibility = 'hidden';
   }, true);
 
@@ -81,15 +92,15 @@
     return /^https?:/.test(f) ? f : C.supabaseUrl + '/storage/v1/object/public/productos/' + encodeURIComponent(f) + '.jpg';
   }
   // filas: productos de una categoría. Primero una foto de cada sección y después completa con otras.
-  function mosaico(filas) {
+  function mosaico(filas, max) {
     var secciones = {}, primeras = [], resto = [];
     filas.forEach(function (r) {
       var f = r.imagen || r.foto; if (!f) return;
       var url = urlFoto(f), p = r.producto || 'Otros';
       if (secciones[p]) resto.push(url); else { secciones[p] = 1; primeras.push(url); }
     });
-    var urls = primeras.concat(resto).filter(function (u, i, t) { return t.indexOf(u) === i; }).slice(0, 4);
-    return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('');
+    var urls = primeras.concat(resto).filter(function (u, i, t) { return t.indexOf(u) === i; }).slice(0, max || 4);
+    return urls.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" data-si-falla="quitar">'; }).join('');
   }
 
   // Aviso de la calculadora de techos: va en el WhatsApp del pedido y en "Copiar lista"

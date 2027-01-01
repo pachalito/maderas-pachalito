@@ -32,27 +32,20 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Al cambiar CSS o JS, subir la versión `?v=AAAAMMDDx` en todos los `.html`.
 - El repositorio es PÚBLICO: nunca subir claves secretas ni datos privados.
 
-## Diseño nuevo en prueba (carpeta `nuevo/`, 31/12/2026)
-- El dueño pidió dejar la página actual como está y armar otra aparte con el diseño nuevo, para poder volver atrás.
-  La actual sigue en la raíz, sin cambios. La nueva está completa en `nuevo/` (menos Administración, que es la misma: `../admin.html`).
-  Se ve en https://pachalito.github.io/maderas-pachalito/nuevo/ (con `noindex`, y no suma al contador de visitas).
-- `nuevo/nuevo.css` se carga después de `estilos.css` y cambia el aspecto. `dibujos.js`: techo, tablero, cantos de placas y maderas
-  (SVG). `inicio.js`: arma el inicio con el catálogo. Letras propias en `nuevo/fonts/` (sin Google Fonts).
-- `catalogo.js` y `comun.js` de `nuevo/` son copias con pocos cambios (portada de Productos, barra del pedido en celular).
-  Mientras existan las dos versiones, un arreglo de funcionamiento o de `config.js` hay que hacerlo EN LAS DOS.
+## Diseño (nuevo desde el 1/1/2027)
+- El dueño eligió la versión nueva y ya está en la raíz. La anterior completa quedó en la rama `version-anterior`: NO borrarla.
+- `nuevo.css` se carga después de `estilos.css` y cambia el aspecto (Administración usa solo `estilos.css`). `dibujos.js`: techo, tablero,
+  cantos de placas y maderas (SVG). `inicio.js`: arma el inicio con el catálogo. `calculo-techo.js`: calculadora. `lista-cortes.js`: página
+  `dibujo.html`. Letras propias en `fonts/` (sin Google Fonts, menos Administración).
 - Decidido por él: el inicio lleva el techo primero y después placas y tableros con mucho lugar; sin botón de placas al lado de
   "Calculá tu techo"; sin cartel de "Hoy abierto"; con "Cómo hacés tu pedido" en tres pasos.
-- Si la aprueba: pasar `nuevo/` a la raíz (guardando antes la actual en una rama), `../admin.html` → `admin.html`, sacar los
-  `noindex` (menos el de `dibujo.html`) y la línea de `/nuevo/` en `contarVisita`. Si no le gusta: borrar `nuevo/`.
-- Seguridad (31/12/2026, pedida por él): cada página de `nuevo/` lleva una política de contenido (CSP) en un `<meta>`. No permite código
-  adentro del HTML: nada de `<script>` con código, `onclick=`, `onerror=` ni links `javascript:`; va en un `.js` (fotos que fallan:
-  `data-si-falla`). Si se usa un servicio nuevo (otro mapa, pagos), agregarlo a la CSP de las 6 páginas o queda bloqueado.
-  `nuevo/_headers` reemplaza al de la raíz al aprobarla. `admin.html` no lleva CSP estricta: usa `onerror=`.
-- Revisión de 18 puntos: solo se hicieron cabeceras y sesión. Quedaron para más adelante, sin urgencia: límite al contador de visitas
-  y validación de precio y nombre en Supabase (con SQL). Sugerido: pasar el repositorio a privado después de publicar (corta GitHub Pages).
-- Hasta que decida, `nuevo/` NO va en el zip de Netlify.
-- Las fotos de Maderas, Machimbres, Chapas y Muebles no existen en Supabase (los artículos tienen el nombre, pero el archivo no
-  está): por eso ahí van dibujos. Sin respuesta: si corta fenólico a medida (Servicios no lo nombra) y si vende melamina de 3 mm.
+- Seguridad: cada página (menos Administración) lleva una política de contenido (CSP) en un `<meta>`. No permite código adentro del HTML:
+  nada de `<script>` con código, `onclick=`, `onerror=` ni links `javascript:`; va en un `.js` (fotos que fallan: `data-si-falla`).
+  Si se usa un servicio nuevo (otro mapa, pagos), agregarlo a la CSP de las 6 páginas o queda bloqueado.
+- Revisión de 18 puntos (31/12/2026): se hicieron cabeceras y sesión. Quedaron, sin urgencia: límite al contador de visitas y validación
+  de precio y nombre en Supabase (con SQL). Sugerido: pasar el repositorio a privado después de publicar (corta GitHub Pages).
+- Las fotos de Maderas, Machimbres, Chapas y Muebles no existen en Supabase (los artículos tienen el nombre, pero el archivo no está): por
+  eso ahí van dibujos. Sin respuesta: si corta fenólico a medida (Servicios no lo nombra) y si vende melamina de 3 mm.
 
 ## Cómo probar desde el contenedor de Claude
 - En el entorno "maderas-pachalito" sí hay acceso de LECTURA al catálogo de Supabase y a GitHub Pages (en otros, no).
@@ -145,18 +138,13 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
 
 ## Pendientes (actualizado el 31/12/2026)
-- El dueño pidió no armar el zip de Netlify hasta terminar todos los cambios: guardar en GitHub y nada más.
-  Los zips que ya se le mandaron quedaron viejos (no tienen el contador de visitas): hay que armar uno nuevo.
+- PUBLICACIÓN (1/1/2027): eligió Netlify, por ahora, y la versión nueva. Ya tiene dominio (falta que diga cuál y dónde lo compró). Se le
+  armó el zip y se le pasaron los pasos: subir a Netlify, dominio con Netlify DNS, delegar, y agregar la dirección en Supabase
+  (Authentication → URL Configuration: Site URL y `https://DOMINIO/admin.html`). Falta que confirme que quedó andando.
+  Para actualizar: preguntarle si sigue en Netlify; arrastrar el zip nuevo en Deploys de ESE sitio ("drop" crea otro).
   El zip lleva todo menos `.git`, `.gitignore`, `CLAUDE.md` e `img/LEEME.txt`. Incluir `_headers`.
-  Si ya tiene un sitio en Netlify, se arrastra en Deploys de ese sitio ("drop" crea uno nuevo).
-- **ANTES de armar el archivo final, PREGUNTARLE dónde lo va a subir** (lo pidió él, 31/12/2026) y con cuál versión se queda.
-  Netlify: va con `_headers`, sin cambios. Hostinger: hay que hacer un `.htaccess` con las mismas protecciones. Otro lugar: ver qué usa.
-- Dónde publicar, sin decidir. Quiere un mail con su dominio y pensó en Hostinger por el costo. Se le recomendó Netlify
-  gratis + Zoho Mail gratis (5 casillas, solo desde la app o la web de Zoho). Falta que diga si le sirve o si necesita verlo en
-  Gmail. Hostinger: oferta pagando 4 años, renovación cara, y el mail quizás gratis solo el primer año (que lo consulte).
-  Si elige Hostinger: crear un `.htaccess` equivalente a `_headers` y subir todo a `public_html`.
-- Dominio: todavía no lo compró. Recomendado el .com.ar en nic.ar, a su nombre. Al tenerlo: conectarlo y agregar
-  la dirección nueva de `admin.html` en Supabase (Authentication → URL Configuration).
+  Si se muda a Hostinger: hacer un `.htaccess` equivalente a `_headers` y subir todo a `public_html`.
+- Mail con su dominio: se le recomendó Zoho Mail gratis. Con Netlify DNS, los registros del mail (MX) se cargan en Netlify.
 - Mail de ingreso a Administración: se le pasaron los pasos para cambiarlo y dijo "listo"; confirmar que sacó el viejo de
   `es_admin()` y que borró ese usuario.
 - Verificación en dos pasos: la hizo en el mail; faltaba confirmar Supabase, GitHub y Netlify.

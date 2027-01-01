@@ -2,25 +2,22 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://qgimqttnilnqudswwhke.supabase.co; frame-src https://www.google.com https://maps.google.com; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servicios · Maderas Pachalito</title>
 <meta name="description" content="Pedidos por WhatsApp y más servicios de Maderas Pachalito en Hurlingham.">
 <meta name="theme-color" content="#D2000A">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap">
-<link rel="stylesheet" href="estilos.css?v=20261229f">
-<script src="config.js?v=20261206a"></script>
-<script src="comun.js?v=20261230d" defer></script>
+<link rel="preload" href="fonts/zilla-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css?v=20270101a">
+<link rel="stylesheet" href="nuevo.css?v=20270101a">
+<script src="config.js?v=20270101a"></script>
+<script src="comun.js?v=20270101a" defer></script>
 </head>
 <body>
 <header class="encabezado">
   <div class="contenedor">
-    <a class="marca" href="index.html" aria-label="Maderas Pachalito, inicio">
-      <img src="logo.svg" alt="" width="88" height="48">
-      <span class="marca-txt">Maderas · Melaminas<br>Fenólicos · Chapas<br>Molduras</span>
-    </a>
+    <a class="marca" href="index.html" aria-label="Maderas Pachalito, inicio"><img src="logo.svg" alt="" width="107" height="58"></a>
     <nav class="nav-pc" aria-label="Principal">
       <a href="index.html">Inicio</a>
       <a href="productos.html">Productos</a>
@@ -29,13 +26,9 @@
       <a href="contacto.html">Contacto</a>
     </nav>
     <div class="acciones">
-      <a class="btn-redondo rojo" data-whatsapp href="#" aria-label="Escribinos por WhatsApp">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
-      </a>
+      <a class="btn-wa" data-whatsapp href="#" aria-label="Escribinos por WhatsApp">WhatsApp</a>
       <details class="menu-movil">
-        <summary class="btn-redondo" aria-label="Abrir menú">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2118" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
+        <summary aria-label="Abrir menú"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A2118" stroke-width="2.4" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></summary>
         <nav aria-label="Menú">
           <a href="index.html">Inicio</a>
           <a href="productos.html">Productos y precios</a>
@@ -78,13 +71,15 @@
 
 <footer class="pie">
   <div class="contenedor">
-    <div><b>Maderas Pachalito</b><span data-dato="direccion"></span><span class="pie-titulo">Atención al público (horario reducido)</span><span data-dato="horarios"></span><span data-si-retiro><span class="pie-titulo">Retiro de pedidos</span><span data-dato="retiro"></span></span></div>
-    <div><b>Contacto</b><a data-whatsapp href="#">WhatsApp</a><br><span data-dato="telefono"></span></div>
-    <div>
-      <nav aria-label="Pie de página"><a href="index.html">Inicio</a><a href="productos.html">Productos</a><a href="servicios.html">Servicios</a><a href="calculadora.html">Calculá tu techo</a><a href="contacto.html">Contacto</a></nav>
-      <small>© <span data-anio></span> Maderas Pachalito · <a href="admin.html" rel="nofollow" style="color:inherit">Administración</a></small>
-    </div>
+    <div class="pie-dir"><h2 data-dato="direccion"></h2><p data-dato="telefono"></p><p><a href="contacto.html">Cómo llegar y contacto</a></p></div>
+    <div><h3>Atención al público (horario reducido)</h3><p data-dato="horarios"></p></div>
+    <div data-si-retiro><h3>Retiro de pedidos</h3><p data-dato="retiro"></p></div>
+  </div>
+  <div class="contenedor pie-fin">
+    <nav aria-label="Pie de página"><a href="index.html">Inicio</a><a href="productos.html">Productos</a><a href="servicios.html">Servicios</a><a href="calculadora.html">Calculá tu techo</a><a href="contacto.html">Contacto</a></nav>
+    <small>© <span data-anio></span> Maderas Pachalito. <a href="admin.html" rel="nofollow">Administración</a></small>
   </div>
 </footer>
+<a class="barra-pedido" data-barra-pedido href="productos.html#pedido" hidden><span><small></small><b></b></span><strong>Ver pedido</strong></a>
 </body>
 </html>
