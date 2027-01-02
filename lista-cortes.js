@@ -4,8 +4,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var q = new URLSearchParams(location.hash.slice(1)), crudo = (location.hash.match(/[#&]d=([^&]*)/) || [])[1] || '';
   // Se lee sin decodificar, para no confundir una coma del nombre con las que separan (salvo que otro programa las haya cambiado)
   var cortes = D.decodificar(crudo.indexOf(',') >= 0 ? crudo : q.get('d'));
-  // El título va acá y no en el HTML para que WhatsApp no arme otra tarjeta con el mismo link
-  document.title = 'Lista de cortes · Maderas Pachalito';
   var cliente = q.get('n') || '', celular = q.get('t') || '', fecha = q.get('f') || '';
   var fechaTxt = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha.split('-').reverse().join('/') : '';
   if (cliente || celular || fechaTxt) {
