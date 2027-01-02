@@ -88,7 +88,10 @@
   // Estas categorías no tienen un archivo img/cat-....jpg: muestran hasta 4 fotos de sus productos.
   // Si se sube el archivo de una, sacarla de esta lista.
   var CAT_CON_FOTOS_DE_PRODUCTOS = ['Decks y revestimientos', 'Aislantes', 'Protectores y barnices'];
+  // Un artículo puede tener varias fotos propias: los nombres van en `imagen`, separados por "|". La primera es la principal.
+  function listaFotos(v) { return String(v || '').split('|').filter(Boolean); }
   function urlFoto(f) {
+    f = listaFotos(f)[0] || '';
     return /^https?:/.test(f) ? f : C.supabaseUrl + '/storage/v1/object/public/productos/' + encodeURIComponent(f) + '.jpg';
   }
   // filas: productos de una categoría. Primero una foto de cada sección y después completa con otras.
@@ -130,7 +133,7 @@
 
   window.PACHALITO = {
     AVISO_CALCULO: AVISO_CALCULO,
-    CAT_CON_FOTOS_DE_PRODUCTOS: CAT_CON_FOTOS_DE_PRODUCTOS, urlFoto: urlFoto, mosaico: mosaico,
+    CAT_CON_FOTOS_DE_PRODUCTOS: CAT_CON_FOTOS_DE_PRODUCTOS, urlFoto: urlFoto, listaFotos: listaFotos, mosaico: mosaico,
     C: C, pesos: pesos, numero: numero, esc: esc,
     leerPedido: leerPedido, guardarPedido: guardarPedido, totalPedido: totalPedido,
     linkWhatsApp: linkWhatsApp

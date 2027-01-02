@@ -126,7 +126,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Decks, Aislantes y Protectores no tienen archivo `cat-`: en el inicio y en la lista de categorías muestran
   un mosaico de hasta 4 fotos de sus productos (`CAT_CON_FOTOS_DE_PRODUCTOS` y `mosaico` en `comun.js`).
 - Fotos de productos: en Supabase (Storage `productos`), desde Administración. Campo `foto` = foto del
-  grupo (compartida), `imagen` = foto propia (manda sobre la del grupo).
+  grupo (compartida), `imagen` = fotos propias (mandan sobre la del grupo). Desde el 2/1/2027 puede haber hasta 6 propias, con los
+  nombres separados por "|" (`P.listaFotos`); la primera es la principal. Una versión del sitio anterior a esa fecha no lo entiende.
 - En Administración → Editar y fotos → "Usar la foto del grupo en otros artículos": por comienzo de
   código (ej. E2X4) o palabra del nombre (ej. DASSUR), muestra la lista y aplica.
 - En la lista de secciones de Aislantes, Molduras, Herrajes, Placas, Decks, Protectores y Clavos (no en

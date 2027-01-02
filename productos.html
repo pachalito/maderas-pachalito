@@ -10,13 +10,13 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://qgimqttnilnqudswwhke.supabase.co">
 <link rel="preload" href="fonts/zilla-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=20270102g">
-<link rel="stylesheet" href="nuevo.css?v=20270102g">
-<script src="config.js?v=20270102g"></script>
-<script src="comun.js?v=20270102g" defer></script>
-<script src="dibujo-corte.js?v=20270102g" defer></script>
-<script src="dibujos.js?v=20270102g" defer></script>
-<script src="catalogo.js?v=20270102g" defer></script>
+<link rel="stylesheet" href="estilos.css?v=20270102h">
+<link rel="stylesheet" href="nuevo.css?v=20270102h">
+<script src="config.js?v=20270102h"></script>
+<script src="comun.js?v=20270102h" defer></script>
+<script src="dibujo-corte.js?v=20270102h" defer></script>
+<script src="dibujos.js?v=20270102h" defer></script>
+<script src="catalogo.js?v=20270102h" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -68,6 +68,12 @@
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   <img id="visor-img" alt="">
+  <button type="button" class="visor-flecha" id="visor-ant" aria-label="Foto anterior" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button type="button" class="visor-flecha" id="visor-sig" aria-label="Foto siguiente" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
   <p id="visor-titulo"></p>
 </dialog>
 

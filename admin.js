@@ -77,13 +77,16 @@
       });
     }).then(function (r) { if (!r.ok) return r.text().then(function (x) { throw { status: r.status, detalle: x }; }); });
   }
+  // Borra el archivo, salvo que otro artículo lo siga usando
   function borrarFoto(nombre) {
+    if (datos.some(function (r) { return r.foto === nombre || P.listaFotos(r.imagen).indexOf(nombre) >= 0; })) return Promise.resolve();
     if (!nombre || /^https?:/.test(nombre)) return Promise.resolve();
     return token().then(function (t) {
       return fetch(C.supabaseUrl + '/storage/v1/object/' + BUCKET + '/' + encodeURIComponent(nombre) + '.jpg', { method: 'DELETE', headers: { apikey: C.supabaseKey, Authorization: 'Bearer ' + t } });
     }).catch(function () {});
   }
   function fotoUrl(nombre) {
+    nombre = P.listaFotos(nombre)[0];
     if (!nombre) return '';
     if (/^https?:/.test(nombre)) return nombre;
     return C.supabaseUrl + '/storage/v1/object/public/' + BUCKET + '/' + encodeURIComponent(nombre) + '.jpg';
@@ -326,15 +329,19 @@
     var fila = document.querySelector('[data-fila="' + CSS.escape(codigo) + '"]'); if (!fila) return;
     var r = porCodigo[codigo];
     var grupo = r.foto ? datos.filter(function (x) { return x.foto === r.foto; }).length : 1;
+    var propias = P.listaFotos(r.imagen);
     var ed = document.createElement('div'); ed.className = 'editor';
     ed.innerHTML = '<div><b>Fotos</b><div class="fotos-editor" style="margin-top:8px">' +
       '<div class="caja"><img src="' + esc(fotoUrl(r.foto)) + '" alt="Foto del grupo" onerror="this.style.visibility=\'hidden\'">' +
       '<p>Foto del grupo: se ve en ' + grupo + (grupo === 1 ? ' producto' : ' productos') + (grupo > 1 ? ' (todas las medidas de este producto)' : '') + '.</p>' +
       '<label class="btn-chico" style="display:inline-flex;align-items:center;justify-content:center">Cambiar foto del grupo<input type="file" accept="image/*" data-foto-grupo="' + esc(codigo) + '" class="oculto"></label></div>' +
-      '<div class="caja"><img src="' + esc(fotoUrl(r.imagen)) + '" alt="Foto propia" onerror="this.style.visibility=\'hidden\'">' +
-      '<p>' + (r.imagen ? 'Este producto usa su propia foto en lugar de la del grupo.' : 'Opcional: una foto distinta solo para este producto.') + '</p>' +
-      '<label class="btn-chico" style="display:inline-flex;align-items:center;justify-content:center">' + (r.imagen ? 'Cambiar foto propia' : 'Subir foto propia') + '<input type="file" accept="image/*" data-foto-propia="' + esc(codigo) + '" class="oculto"></label>' +
-      (r.imagen ? '<button type="button" class="btn-chico" data-quitar-propia="' + esc(codigo) + '">Quitar foto propia</button>' : '') + '</div>' +
+      '<div class="caja propias"><div class="fotos-propias">' + propias.map(function (f, i) {
+        return '<figure><img src="' + esc(fotoUrl(f)) + '" alt="Foto propia ' + (i + 1) + '" onerror="this.style.visibility=\'hidden\'">' +
+          '<figcaption>' + (i ? '<button type="button" class="btn-chico" data-foto-primera="' + i + '" data-de="' + esc(codigo) + '">Poner primera</button>' : '<b>Principal</b>') +
+          '<button type="button" class="btn-chico" data-foto-quitar="' + i + '" data-de="' + esc(codigo) + '">Quitar</button></figcaption></figure>';
+      }).join('') + '</div>' +
+      '<p>' + (propias.length ? 'Fotos propias de este producto (' + propias.length + ' de ' + MAX_FOTOS + '). Se ven en lugar de la del grupo; el cliente las pasa al tocar la primera.' : 'Opcional: fotos solo para este producto, por ejemplo una de frente, una del espesor y otra de costado. Hasta ' + MAX_FOTOS + '.') + '</p>' +
+      (propias.length < MAX_FOTOS ? '<label class="btn-chico" style="display:inline-flex;align-items:center;justify-content:center;align-self:flex-start">Agregar fotos<input type="file" accept="image/*" multiple data-foto-propia="' + esc(codigo) + '" class="oculto"></label>' : '') + '</div>' +
       '</div>' +
       '<div class="caja-compartir"><b>Usar la foto de este artículo en otros</b>' +
       (r.foto || r.imagen ? '<p class="ayuda" style="margin:4px 0 8px">Escribí el comienzo del código (ej. <b>E2X4</b>) o una palabra del nombre (ej. <b>DASSUR</b>). Antes de aplicar te muestra a qué artículos les va a poner esta foto.</p>' +
@@ -598,7 +605,8 @@
       else if (b.dataset.guardar) guardarEditor(b.dataset.guardar, b);
       else if (b.dataset.duplicar) { pintarNuevo(porCodigo[b.dataset.duplicar]); document.querySelector('[data-pestana="nuevo"]').click(); window.scrollTo(0, 0); $('n-codigo').focus(); }
       else if (b.dataset.borrar) borrarProducto(b.dataset.borrar);
-      else if (b.dataset.quitarPropia) quitarPropia(b.dataset.quitarPropia);
+      else if (b.dataset.fotoQuitar) { if (confirm('¿Quitar esta foto?')) quitarPropia(b.dataset.de, +b.dataset.fotoQuitar); }
+      else if (b.dataset.fotoPrimera) ponerPrimera(b.dataset.de, +b.dataset.fotoPrimera);
       else if (b.dataset.compartirOk) aplicarCompartir(b.dataset.compartirOk, b);
     });
 
@@ -649,20 +657,23 @@
     if (!confirm('¿Eliminar "' + r.nombre + '" (' + codigo + ')? No se puede deshacer.\n\nSi solo querés que no se vea por un tiempo, destildá "Visible".')) return;
     rest('DELETE', 'productos?' + filtroCodigo(codigo), null, 'return=representation').then(function (filas) {
       if (!filas || !filas.length) throw { sinPermiso: true };
-      if (r.imagen) borrarFoto(r.imagen);
       datos = datos.filter(function (x) { return x.codigo !== codigo; }); delete porCodigo[codigo];
+      P.listaFotos(r.imagen).forEach(borrarFoto);
       abierto = null; limpiarCacheCatalogo(); resumen(); pintarLista();
     }).catch(function (err) { msgEditor('error', textoError(err)); });
   }
 
   // Sube una foto a un producto: propia (solo ese) o del grupo (todas sus medidas)
-  function fotoAProducto(codigo, archivo, grupal) {
+  // sumar: la agrega a las fotos propias que ya tiene, en vez de reemplazarlas
+  var MAX_FOTOS = 6;
+  function fotoAProducto(codigo, archivo, grupal, sumar) {
     var r = porCodigo[codigo];
-    var viejo = grupal ? r.foto : r.imagen;
+    var viejo = grupal ? [r.foto] : sumar ? [] : P.listaFotos(r.imagen);
+    if (sumar && P.listaFotos(r.imagen).length >= MAX_FOTOS) return Promise.reject(new Error('Ya tiene ' + MAX_FOTOS + ' fotos, que es el máximo. Quitá una para subir otra.'));
     var base = grupal ? (r.foto ? r.foto.replace(/-\d{10,}$/, '') : slug([r.producto, r.material, r.variante].join(' ')) || slug(codigo)) : 'p-' + slug(codigo);
     var nuevo = base + '-' + Date.now();
     return prepararFoto(archivo).then(function (blob) { return subirFoto(nuevo, blob); }).then(function () {
-      if (!grupal) return cambiar(codigo, { imagen: nuevo });
+      if (!grupal) return cambiar(codigo, { imagen: (sumar ? P.listaFotos(r.imagen) : []).concat(nuevo).join('|') });
       if (!r.foto) {
         var medidas = datos.filter(function (x) { return x.codigo === codigo || (!x.foto && mismoProducto(x, r)); }).map(function (x) { return x.codigo; });
         return cambiarVarios(medidas, { foto: nuevo });
@@ -672,7 +683,7 @@
         filas.forEach(function (f) { if (porCodigo[f.codigo]) porCodigo[f.codigo].foto = f.foto; });
         limpiarCacheCatalogo();
       });
-    }).then(function () { if (viejo) borrarFoto(viejo); });
+    }).then(function () { viejo.forEach(borrarFoto); });
   }
 
   // Cambia los mismos campos en muchos artículos (de a 50)
@@ -700,7 +711,7 @@
   function verCompartir(input) {
     var ed = input.closest('.editor'), r = porCodigo[input.dataset.compartir];
     var lista = coincidenCon(input.value), cont = ed.querySelector('[data-compartir-lista]'), btn = ed.querySelector('[data-compartir-ok]');
-    var faltan = lista.filter(function (x) { return x.foto !== (r.foto || r.imagen); });
+    var faltan = lista.filter(function (x) { return x.foto !== (r.foto || P.listaFotos(r.imagen)[0]); });
     if (!input.value.trim()) { cont.innerHTML = ''; btn.hidden = true; return; }
     if (!lista.length) { cont.innerHTML = '<div class="mensaje error">No hay artículos con ese código o palabra.</div>'; btn.hidden = true; return; }
     var h = '<div class="mensaje info"><b>' + lista.length + (lista.length === 1 ? ' artículo' : ' artículos') +
@@ -713,12 +724,12 @@
   }
   function aplicarCompartir(codigo, btn) {
     var ed = btn.closest('.editor'), input = ed.querySelector('[data-compartir]'), r = porCodigo[codigo];
-    var foto = r.foto || r.imagen; if (!foto) return;
+    var foto = r.foto || P.listaFotos(r.imagen)[0]; if (!foto) return;
     var codigos = coincidenCon(input.value).filter(function (x) { return x.foto !== foto; }).map(function (x) { return x.codigo; });
     if (!codigos.length) return;
     btn.disabled = true; msgEditor('info', 'Guardando…');
     // Si este artículo solo tenía foto propia, pasa a ser la foto del grupo
-    var antes = r.foto ? Promise.resolve() : cambiar(codigo, { foto: foto, imagen: null });
+    var antes = r.foto ? Promise.resolve() : cambiar(codigo, P.listaFotos(r.imagen).length > 1 ? { foto: foto } : { foto: foto, imagen: null });
     antes.then(function () { return cambiarVarios(codigos, { foto: foto }); }).then(function () {
       pintarLista();
       msgEditor('ok', '✓ Listo: ' + codigos.length + (codigos.length === 1 ? ' artículo usa' : ' artículos usan') + ' esta foto. Si después cambiás la foto del grupo, se cambia en todos.');
@@ -726,12 +737,20 @@
   }
 
   function cambiarFoto(input) {
-    var archivo = input.files && input.files[0]; if (!archivo) return;
-    var grupal = !!input.dataset.fotoGrupo, codigo = input.dataset.fotoGrupo || input.dataset.fotoPropia;
-    msgEditor('info', 'Subiendo foto…');
-    fotoAProducto(codigo, archivo, grupal).then(function () {
-      pintarLista(); msgEditor('ok', '✓ Foto actualizada.');
-    }).catch(function (err) { msgEditor('error', err && err.message ? esc(err.message) : textoError(err)); });
+    var archivos = Array.prototype.slice.call(input.files || []); if (!archivos.length) return;
+    var grupal = !!input.dataset.fotoGrupo, codigo = input.dataset.fotoGrupo || input.dataset.fotoPropia, total = archivos.length, hechas = 0;
+    // De a una y en orden, para que queden como se eligieron
+    archivos.reduce(function (antes, f) {
+      return antes.then(function () {
+        msgEditor('info', total > 1 ? 'Subiendo foto ' + (hechas + 1) + ' de ' + total + '…' : 'Subiendo foto…');
+        return fotoAProducto(codigo, f, grupal, !grupal).then(function () { hechas++; });
+      });
+    }, Promise.resolve()).then(function () {
+      pintarLista(); msgEditor('ok', total > 1 ? '✓ Se agregaron ' + total + ' fotos.' : '✓ Foto ' + (grupal ? 'actualizada.' : 'agregada.'));
+    }).catch(function (err) {
+      if (hechas) pintarLista();
+      msgEditor('error', (hechas ? 'Se subieron ' + hechas + ' de ' + total + '. ' : '') + (err && err.message ? esc(err.message) : textoError(err)));
+    });
   }
 
   // ================= Muchas fotos (el nombre del archivo es el código) =================
@@ -767,9 +786,9 @@
           (fallas.length ? '<br>No se pudieron subir: ' + fallas.map(esc).join(', ') + '. Probá de nuevo con esas.' : '') + '</div>';
         pintarLista(); return;
       }
-      var x = lista[i];
+      var x = lista[i], repetida = !grupal && lista.slice(0, i).some(function (y) { return y.codigo === x.codigo && y.ok; });
       $('msg-fotos').innerHTML = '<div class="mensaje info">Subiendo ' + (i + 1) + ' de ' + lista.length + ': ' + esc(x.archivo.name) + '…</div>';
-      fotoAProducto(x.codigo, x.archivo, grupal).then(function () { hechas++; }, function (err) {
+      fotoAProducto(x.codigo, x.archivo, grupal, repetida).then(function () { hechas++; x.ok = true; }, function (err) {
         fallas.push(x.archivo.name);
         if (err && (err.sinPermiso || err.sinSesion)) { i = lista.length; }
       }).then(function () { siguiente(i + 1); });
@@ -777,8 +796,12 @@
     siguiente(0);
   }
 
-  function quitarPropia(codigo) {
-    var viejo = porCodigo[codigo].imagen;
-    cambiar(codigo, { imagen: null }).then(function () { borrarFoto(viejo); pintarLista(); msgEditor('ok', '✓ Ahora usa la foto del grupo.'); }, function (err) { msgEditor('error', textoError(err)); });
+  function quitarPropia(codigo, i) {
+    var l = P.listaFotos(porCodigo[codigo].imagen), viejo = l.splice(i, 1)[0];
+    cambiar(codigo, { imagen: l.join('|') || null }).then(function () { borrarFoto(viejo); pintarLista(); msgEditor('ok', l.length ? '✓ Foto quitada.' : '✓ Ahora usa la foto del grupo.'); }, function (err) { msgEditor('error', textoError(err)); });
+  }
+  function ponerPrimera(codigo, i) {
+    var l = P.listaFotos(porCodigo[codigo].imagen); l.unshift(l.splice(i, 1)[0]);
+    cambiar(codigo, { imagen: l.join('|') }).then(function () { pintarLista(); msgEditor('ok', '✓ Ahora es la foto principal.'); }, function (err) { msgEditor('error', textoError(err)); });
   }
 })();

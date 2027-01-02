@@ -7,7 +7,7 @@
 <title>Administración · Maderas Pachalito</title>
 <meta name="theme-color" content="#D2000A">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="estilos.css?v=20270102g">
+<link rel="stylesheet" href="estilos.css?v=20270102h">
 <style>
   .admin{padding:20px 0 60px}
   .admin .contenedor{max-width:980px}
@@ -45,6 +45,12 @@
   .fotos-editor{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
   .fotos-editor .caja{display:flex;flex-direction:column;gap:8px;width:220px}
   .fotos-editor img{width:220px;height:150px;object-fit:cover;border-radius:12px;background:var(--arena2)}
+  .fotos-editor .propias{width:auto;flex:1 1 300px}
+  .fotos-propias{display:flex;flex-wrap:wrap;gap:12px}
+  .fotos-propias figure{margin:0;width:150px}
+  .fotos-editor .fotos-propias img{width:150px;height:112px}
+  .fotos-propias figcaption{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+  .fotos-propias .btn-chico{padding:0 10px}
   .fotos-editor p{margin:0;font-size:13px;color:var(--suave)}
   .caja-compartir{margin-top:16px;padding:14px;border:1px solid var(--linea);border-radius:12px;max-width:560px;display:flex;flex-direction:column;gap:8px}
   .caja-compartir .mensaje{font-size:14px;max-height:240px;overflow:auto}
@@ -71,9 +77,9 @@
   .vis-tabla th:first-child,.vis-tabla td:first-child{text-align:left}
   .vis-tabla th{font-size:13px;font-weight:600;color:var(--suave)}
 </style>
-<script src="config.js?v=20270102g"></script>
-<script src="comun.js?v=20270102g" defer></script>
-<script src="admin.js?v=20270102g" defer></script>
+<script src="config.js?v=20270102h"></script>
+<script src="comun.js?v=20270102h" defer></script>
+<script src="admin.js?v=20270102h" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -187,7 +193,7 @@
       <div data-panel="fotos" hidden>
         <div class="tarjeta-admin">
           <h2 style="font-size:22px">Subir muchas fotos de una vez</h2>
-          <p class="ayuda">Poné a cada foto de nombre el <b>código del producto</b> (por ejemplo <b>MA3.jpg</b> o <b>E2X4X3.06.jpg</b>) y elegilas todas juntas. Si el código tiene una barra <b>/</b>, poné un guion <b>-</b> en su lugar (FG18III/IV → <b>FG18III-IV.jpg</b>). Antes de subir te mostramos a qué producto va cada una.</p>
+          <p class="ayuda">Poné a cada foto de nombre el <b>código del producto</b> (por ejemplo <b>MA3.jpg</b> o <b>E2X4X3.06.jpg</b>) y elegilas todas juntas. Si el código tiene una barra <b>/</b>, poné un guion <b>-</b> en su lugar (FG18III/IV → <b>FG18III-IV.jpg</b>). Para subir varias del mismo producto, numeralas entre paréntesis: <b>TE20 (1).jpg</b>, <b>TE20 (2).jpg</b>. Las nuevas reemplazan a las que tenía. Antes de subir te mostramos a qué producto va cada una.</p>
           <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:15px"><input type="checkbox" id="fotos-grupo" style="margin-top:4px"> <span>Usar cada foto para <b>todas las medidas</b> de ese producto (foto del grupo). Si no lo tildás, la foto va solo al código del nombre.</span></label>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
             <label class="btn btn-secundario" style="cursor:pointer">Elegir fotos<input type="file" id="elegir-fotos" accept="image/*" multiple class="oculto"></label>

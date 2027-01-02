@@ -76,6 +76,13 @@
     if (gen) FOTO_ALT[url] = gen;
     return url;
   }
+  // Foto chica que se toca para verla grande. Si hay varias, muestra cuántas son y se pasan en el visor.
+  function botonFoto(r, titulo, clase) {
+    var foto = fotoUrl(r); if (!foto) return '';
+    var varias = P.listaFotos(r.imagen).map(P.urlFoto), n = varias.length;
+    return '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '"' + (n > 1 ? ' data-fotos="' + esc(varias.join('|')) + '"' : '') + ' data-titulo="' + esc(titulo) + '" aria-label="Ver ' + (n > 1 ? 'las ' + n + ' fotos' : 'foto grande') + ' de ' + esc(titulo) + '">' +
+      '<img class="' + (clase || 'mini-prod') + '" src="' + esc(foto) + '" alt=""' + (clase ? '' : ' loading="lazy"') + ' data-si-falla="otra">' + (n > 1 ? '<span class="cant-fotos" aria-hidden="true">' + n + ' fotos</span>' : '') + '</button>';
+  }
   // Si la foto propia no se pudo cargar, usa la general (si hay); si no, saca el espacio
   window.fotoFalla = function (img) {
     var alt = FOTO_ALT[img.getAttribute('src')], b = img.parentNode;
@@ -315,11 +322,10 @@
 
     var desc = [sel.tipo, sel.material, sel.variante && String(sel.variante).toLowerCase()].filter(Boolean).join(' ');
     if (sel.espesor && sel.ancho) desc += (desc ? ' ' : '') + sel.espesor + ' x ' + sel.ancho;
-    var foto = todas.length ? fotoUrl(sub[0] || todas[0]) : '';
 
     var h = migas([[cat, hash({ c: cat })]].concat(padre ? [[padre, hash({ c: cat, p: padre })]] : [], [[prod]])) +
       '<div class="encabezado-producto">' +
-      (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(prod + (desc ? ' ' + desc : '')) + '" aria-label="Ver foto grande de ' + esc(prod) + '""><img class="foto-producto" src="' + esc(foto) + '" alt="" data-si-falla="otra"></button>' : '') +
+      (todas.length ? botonFoto(sub[0] || todas[0], prod + (desc ? ' ' + desc : ''), 'foto-producto') : '') +
       '<div><h1 class="titulo-vista">' + esc(prod) + '</h1>' + (desc ? '<p class="subtitulo" style="margin:0">' + esc(desc) + '</p>' : '') + '</div></div>';
     // Las subcategorías van al final, debajo de los precios
     var subsHtml = subs.length ? '<div class="filas subcategorias">' + subs.map(function (s) {
@@ -341,9 +347,9 @@
   // Una fila con precio, selector de cantidad y botón Agregar
   function filaPrecio(r, izqHtml) {
     if (esCorte(r)) return filaCorte(r, izqHtml);
-    var n = enPedido(r.codigo), u = unidadTxt(r.unidad) || 'u.', id = 'q-' + r.codigo.replace(/[^A-Za-z0-9]/g, '_'), foto = fotoUrl(r);
+    var n = enPedido(r.codigo), u = unidadTxt(r.unidad) || 'u.', id = 'q-' + r.codigo.replace(/[^A-Za-z0-9]/g, '_');
     return '<div class="item-precio">' +
-      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') + '<div class="izq">' + izqHtml + '</div>' +
+      '<div class="fila1">' + botonFoto(r, r.nombre) + '<div class="izq">' + izqHtml + '</div>' +
       '<span class="precio">' + precioTxt(r) + '</span></div>' +
       '<div class="fila2">' +
       '<div class="cantidad chica"><button type="button" data-paso="-1" data-para="' + esc(r.codigo) + '" aria-label="Restar uno">−</button>' +
@@ -356,11 +362,11 @@
   }
 
   function filaCorte(r, izqHtml) {
-    var id = r.codigo.replace(/[^A-Za-z0-9]/g, '_'), foto = fotoUrl(r);
+    var id = r.codigo.replace(/[^A-Za-z0-9]/g, '_');
     var cortes = P.leerPedido().filter(function (x) { return x.base === r.codigo; });
     var nCortes = cortes.reduce(function (s, x) { return s + x.cant; }, 0);
     return '<div class="item-precio corte">' +
-      '<div class="fila1">' + (foto ? '<button type="button" class="btn-foto" data-ver="' + esc(foto) + '" data-titulo="' + esc(r.nombre) + '" aria-label="Ver foto grande de ' + esc(r.nombre) + '"><img class="mini-prod" src="' + esc(foto) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') +
+      '<div class="fila1">' + botonFoto(r, r.nombre) +
       '<div class="izq">' + izqHtml + '<span class="cod">Corte a medida · precio por m²</span><span class="cod">Corte máximo: ' + maxTxt(placaDe(r)) + ' (placa entera)</span>' + (nCortes ? '<span class="en-pedido">' + nCortes + (nCortes === 1 ? ' corte' : ' cortes') + ' en el pedido</span>' : '') + '</div>' +
       '<span class="precio">' + precioTxt(r) + '</span></div>' +
       '<div class="calc-corte" data-calc="' + esc(r.codigo) + '">' +
@@ -499,11 +505,10 @@
     if (!items.length) return h + '<p class="aviso">Tu pedido está vacío. <a href="productos.html">Ver productos</a></p>';
     items.forEach(function (x) {
       var u = x.m2 ? 'u.' : unidadTxt(x.unidad);
-      var f = baseDe(x) ? fotoUrl(baseDe(x)) : '';
       var det = x.m2 ? m2Txt(x.m2) + ' m² c/u' + (x.precio == null ? ' · precio a consultar' : x.recargo ? '' : ' · ' + pesos(x.precio) + ' /m²') + (extraTxt(x) ? ' · ' + extraTxt(x) : '')
         : esc(x.codigo) + ' · ' + (x.precio == null ? 'precio a consultar' : pesos(x.precio) + sufijo(x.unidad));
       h += '<div class="pedido-item"><div class="arriba">' +
-        (f ? '<button type="button" class="btn-foto" data-ver="' + esc(f) + '" data-titulo="' + esc(x.nombre) + '" aria-label="Ver foto grande de ' + esc(x.nombre) + '"><img class="mini-prod" src="' + esc(f) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') +
+        (baseDe(x) ? botonFoto(baseDe(x), x.nombre) : '') +
         '<div class="txt"><div>' + esc(nombreItem(x)) + '</div><div class="det">' + det + '</div>' +
         (x.forma ? '<div class="forma-pedido">' + dibujoSVG(x.a, x.l, x.forma) + '<span>' + esc(x.formaTxt || '') + '</span></div>' : '') +
         '</div><b class="precio">' + subtotalTxt(x) + '</b></div>' +
@@ -627,10 +632,30 @@
     var cont = $('contenido');
 
     var visor = $('visor');
-    function abrirVisor(src, titulo) {
-      $('visor-img').src = src; $('visor-img').alt = titulo || ''; $('visor-titulo').textContent = titulo || '';
+    var verFotos = [], verI = 0, verTitulo = '';
+    function pintarVisor() {
+      var n = verFotos.length;
+      $('visor-img').src = verFotos[verI]; $('visor-img').alt = verTitulo + (n > 1 ? ', foto ' + (verI + 1) + ' de ' + n : '');
+      $('visor-titulo').textContent = verTitulo + (n > 1 ? ' · ' + (verI + 1) + ' de ' + n : '');
+      $('visor-ant').hidden = $('visor-sig').hidden = n < 2;
+    }
+    function pasarFoto(d) { var n = verFotos.length; if (n > 1) { verI = (verI + d + n) % n; pintarVisor(); } }
+    function abrirVisor(src, titulo, fotos) {
+      verFotos = fotos ? fotos.split('|') : [src]; verI = Math.max(0, verFotos.indexOf(src)); verTitulo = titulo || '';
+      pintarVisor();
       if (visor.showModal) visor.showModal(); else visor.setAttribute('open', '');
     }
+    $('visor-ant').addEventListener('click', function () { pasarFoto(-1); });
+    $('visor-sig').addEventListener('click', function () { pasarFoto(1); });
+    visor.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') pasarFoto(-1); else if (e.key === 'ArrowRight') pasarFoto(1); });
+    // En el celular se pasan deslizando el dedo
+    var dedoX = null;
+    visor.addEventListener('touchstart', function (e) { dedoX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    visor.addEventListener('touchend', function (e) {
+      if (dedoX == null) return;
+      var d = e.changedTouches[0].clientX - dedoX; dedoX = null;
+      if (Math.abs(d) > 40 && verFotos.length > 1) { e.preventDefault(); pasarFoto(d < 0 ? 1 : -1); }
+    });
     function cerrarVisor() { if (visor.close) visor.close(); else visor.removeAttribute('open'); }
     $('visor-cerrar').addEventListener('click', cerrarVisor);
     visor.addEventListener('click', function (e) { if (e.target === visor || e.target.id === 'visor-img') cerrarVisor(); });
@@ -639,7 +664,7 @@
     cont.addEventListener('click', function (e) {
       var z = e.target.closest('[data-pieza]'); if (z) { tocarForma(z); return; }
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.ver) { abrirVisor(b.dataset.ver, b.dataset.titulo); return; }
+      if (b.dataset.ver) { abrirVisor(b.dataset.ver, b.dataset.titulo, b.dataset.fotos); return; }
       var h = new URLSearchParams(location.hash.slice(1));
       if (b.dataset.dim) {
         var sel = seleccion[h.get('c') + '|' + h.get('p')];
