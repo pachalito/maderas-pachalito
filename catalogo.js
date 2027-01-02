@@ -445,7 +445,7 @@
     var total = c.m2 * c.n, ex = extraDe(formaDe(codigo)), rec = recargoDe(c.m2);
     var notas = [];
     if (ex.hay) notas.push(ex.consultar ? 'Puntas y filos: a consultar' : 'Incluye puntas y filos: ' + pesos(ex.monto * c.n));
-    el.innerHTML = '<span>' + m2Txt(total) + ' m²' + (r.precio != null ? ' · <b>' + pesos(r.precio * (1 + rec / 100) * total + (ex.consultar ? 0 : ex.monto * c.n)) + '</b>' : ' · precio a consultar') +
+    el.innerHTML = '<span>' + (r.precio != null ? '<b>' + pesos(r.precio * (1 + rec / 100) * total + (ex.consultar ? 0 : ex.monto * c.n)) + '</b>' : 'Precio a consultar') +
       (notas.length && r.precio != null ? notas.map(function (t) { return '<small class="extra-corte">' + t + '</small>'; }).join('') : '') + '</span>';
   }
   function agregarCorte(codigo) {
@@ -555,7 +555,7 @@
     items.forEach(function (x) {
       var precio = x.precio == null ? 'precio a consultar' : pesos(subtotal(x));
       if (x.m2) {
-        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' (' + m2Txt(x.m2 * x.cant) + ' mt2' + ') — ' + precio);
+        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' (' + m2Txt(x.m2 * x.cant) + ' mt2) — ' + precio);
         if (x.formaTxt) lineas.push('   ↳ ' + x.formaTxt + (x.a !== x.l ? ' (con el largo de ' + P.numero(x.l) + ' cm horizontal, a favor de la veta)' : '') + (extraTxt(x) ? ' — ' + extraTxt(x) : ''));
       } else lineas.push('• ' + cantMensaje(x) + ' de ' + x.nombre + ' — ' + precio);
     });

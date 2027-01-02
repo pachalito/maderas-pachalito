@@ -75,6 +75,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   Administración → pestaña "Adicionales placas" (2/1/2027): ahí se cambian puntas, filos, porcentaje y tamaño (crea el artículo si falta);
   los `ADIC-` no salen en "Buscar y editar". La rama `version-anterior` no conoce los `ADIC-CHICA…`: si se vuelve a ella, los mostraría como productos.
   El cliente NO tiene que ver el recargo ni el porcentaje (2/1/2027): va sumado en el total, sin aclaración en la página ni en WhatsApp.
+- Al calcular un corte, el resultado muestra solo el precio, sin los m² de la pieza (2/1/2027, pedido por él). En el pedido y en WhatsApp los m²
+  siguen. Falta publicarlo: armar el zip cuando él lo pida.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
   de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,
@@ -146,7 +148,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   `web-pachalito` (web-pachalito.netlify.app), ya subido, con Netlify DNS (dns1 a dns4.p01.nsone.net) cargado en nic.ar el 1/1/2027. Se le
   armó el zip y se le pasaron los pasos: subir a Netlify, dominio con Netlify DNS, delegar, y agregar la dirección en Supabase
   (Authentication → URL Configuration: Site URL y `https://DOMINIO/admin.html`). Supabase ya lo cargó él.
-  Comprobado el 2/1/2027: https://pachalito.com.ar abre, con certificado y cabeceras. Falta que suba el último zip del 2/1 (sin el +50% a la vista y con "Adicionales placas").
+  Comprobado el 2/1/2027: https://pachalito.com.ar abre, con certificado y cabeceras. El zip con "Adicionales placas" ya está
+  subido y él ya guardó valores desde ahí. Se publica arrastrando el zip en Deploys de `web-pachalito` (una vez creó otro sitio sin querer).
   Para actualizar: preguntarle si sigue en Netlify; arrastrar el zip nuevo en Deploys de ESE sitio ("drop" crea otro).
   El zip lleva todo menos `.git`, `.gitignore`, `CLAUDE.md` e `img/LEEME.txt`. Incluir `_headers`.
   Si se muda a Hostinger: hacer un `.htaccess` equivalente a `_headers` y subir todo a `public_html`.
