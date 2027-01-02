@@ -341,9 +341,10 @@
       else titulo = r.nombre;
       h += filaPrecio(r, '<span>' + esc(titulo) + '</span>' + (r.detalle ? '<span class="cod">' + esc(r.detalle) + '</span>' : '') + '<span class="cod">Código ' + esc(r.codigo) + '</span>');
     });
-    return h + '</div>' + subsHtml;
+    return h + '</div><p class="nota-precios">' + AVISO_PRECIOS + '</p>' + subsHtml;
   }
 
+  var AVISO_PRECIOS = 'Los precios pueden cambiar sin previo aviso por aumentos de proveedores. El precio final te lo confirmamos por WhatsApp.';
   // Una fila con precio, selector de cantidad y botón Agregar
   function filaPrecio(r, izqHtml) {
     if (esCorte(r)) return filaCorte(r, izqHtml);
@@ -521,7 +522,7 @@
     });
     h += '<div class="total" style="margin-top:18px"><span style="font-size:17px;font-weight:600">Total</span><b>' + (P.totalPedido(items) || !aConsultar(items) ? pesos(P.totalPedido(items)) : 'A consultar') + '</b></div>' +
       (aConsultar(items) ? '<p class="nota-precios">+ ' + aConsultar(items) + (aConsultar(items) === 1 ? ' producto' : ' productos') + ' con precio a consultar: te lo pasamos por WhatsApp.</p>' : '') +
-      '<p class="nota-precios">Te confirmamos stock y entrega por WhatsApp.</p>' +
+      '<p class="nota-precios">' + AVISO_PRECIOS + ' También te confirmamos stock y entrega.</p>' +
       '<form id="form-pedido">' +
       '<fieldset class="campo" style="border:0;padding:0;margin-top:14px"><legend style="font-size:14px;padding:0 0 6px">Entrega</legend><div class="opciones">' +
       '<label class="opcion"><input type="radio" name="entrega" value="Retiro en el local"' + (borrador.envio ? '' : ' checked') + '> Retiro en el local</label>' +
@@ -583,7 +584,8 @@
       var falta = [];
       if (nc) falta.push(nc + (nc === 1 ? ' producto' : ' productos') + ' a consultar');
       if (items.some(function (x) { return x.extraConsultar; })) falta.push('puntas y filos a consultar');
-      lineas.push('', 'Total: ' + pesos(P.totalPedido(items)) + (falta.length ? ' (sin contar ' + falta.join(' ni ') + ')' : ''));
+      lineas.push('', 'Total: ' + pesos(P.totalPedido(items)) + (falta.length ? ' (sin contar ' + falta.join(' ni ') + ')' : ''),
+        'Precios de la web al ' + new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', a confirmar.');
     }
     var entrega = (form.querySelector('input[name=entrega]:checked') || {}).value;
     var nota = form.querySelector('#nota').value.trim();

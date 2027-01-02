@@ -100,6 +100,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 
 - Texto cambiado el 2/1/2027 por pedido de él: cálculo aproximado, a verificar con quien lo arma. Se sacó "no se aceptan cambios ni devoluciones".
 
+- Precios (2/1/2027, pedido por él): aviso de que pueden cambiar y se confirman por WhatsApp (`AVISO_PRECIOS` en `catalogo.js`), debajo de las listas
+  de precios y en el pedido. El mensaje de WhatsApp dice la fecha de los precios, "a confirmar".
+
 ## Secciones (campo `producto`) y datos de productos
 - Los datos están en Supabase: el dueño corre en SQL Editor los textos que le pasamos (update ...
   returning ..., para que vea qué cambió). Desde el contenedor no se puede leer ni cambiar Supabase.
