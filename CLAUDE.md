@@ -88,7 +88,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   que se carga solo al tocar el botón), CSV (`;` y coma decimal) o imprimir / guardar PDF.
   Códigos de posición: ARR, ABA, IZQ, DER (ej. ARR-IZQ = punta de arriba a la izquierda).
 - En el pedido NO se pide nombre ni celular (2/1/2027, lo decidió él para no manejar datos personales). El número se ve en el chat de WhatsApp.
-  La dirección se pide solo si elige envío. El link del dibujo lleva solo la fecha (`&f=`); `dibujo.html` sigue leyendo `&n=` y `&t=` de links viejos.
+  La dirección tampoco: marca "Envío a domicilio" y se le pregunta por WhatsApp. El link del dibujo lleva solo la fecha (`&f=`); `dibujo.html` sigue leyendo `&n=` y `&t=` de links viejos.
   El archivo se descarga como `cortes-pachalito-<fecha>.xlsx`.
 - La página no puede saber el número real de quien escribe por WhatsApp (solo con la API
   de WhatsApp Business; ver "Ideas").
@@ -97,6 +97,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Texto aprobado por el dueño, arriba de "Agregar todo al pedido" (sin casilla, no la quiso). El mismo aviso sale en
   el WhatsApp solo si hay artículos de la calculadora (`avisoCalculadora` en `catalogo.js`), y avisa si el cliente
   cambió cantidades o quitó artículos. También va en "Copiar lista" (texto: `AVISO_CALCULO` en `comun.js`; campos `techo` y `techoN` de cada artículo del pedido).
+
+- Texto cambiado el 2/1/2027 por pedido de él: cálculo aproximado, a verificar con quien lo arma. Se sacó "no se aceptan cambios ni devoluciones".
 
 ## Secciones (campo `producto`) y datos de productos
 - Los datos están en Supabase: el dueño corre en SQL Editor los textos que le pasamos (update ...

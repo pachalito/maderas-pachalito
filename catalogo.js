@@ -524,19 +524,20 @@
       '<p class="nota-precios">Te confirmamos stock y entrega por WhatsApp.</p>' +
       '<form id="form-pedido">' +
       '<fieldset class="campo" style="border:0;padding:0;margin-top:14px"><legend style="font-size:14px;padding:0 0 6px">Entrega</legend><div class="opciones">' +
-      '<label class="opcion"><input type="radio" name="entrega" value="Retiro en el local" checked> Retiro en el local</label>' +
-      '<label class="opcion"><input type="radio" name="entrega" value="Envío a domicilio"> Envío a domicilio</label></div></fieldset>' +
-      '<div class="aviso-retiro" id="aviso-retiro">' + avisoRetiro() + '</div>' +
-      '<div id="bloque-envio" hidden>' +
-      '<div class="campo"><label for="dir-envio">Dirección de entrega</label><input id="dir-envio" autocomplete="street-address" placeholder="Calle, número y localidad"></div>' +
-      '<div class="aviso-retiro">Te cotizamos el envío y te lo pasamos por WhatsApp junto con la confirmación del pedido.</div></div>' +
-      '<div class="campo"><label for="nota">Aclaraciones (opcional)</label><textarea id="nota" rows="2" placeholder="Ej: horario en que podés recibir o retirar"></textarea></div>' +
+      '<label class="opcion"><input type="radio" name="entrega" value="Retiro en el local"' + (borrador.envio ? '' : ' checked') + '> Retiro en el local</label>' +
+      '<label class="opcion"><input type="radio" name="entrega" value="Envío a domicilio"' + (borrador.envio ? ' checked' : '') + '> Envío a domicilio</label></div></fieldset>' +
+      '<div class="aviso-retiro" id="aviso-retiro"' + (borrador.envio ? ' hidden' : '') + '>' + avisoRetiro() + '</div>' +
+      '<div id="bloque-envio"' + (borrador.envio ? '' : ' hidden') + '>' +
+      '<div class="aviso-retiro">Te pedimos la dirección por WhatsApp y te cotizamos el envío.</div></div>' +
+      '<div class="campo"><label for="nota">Aclaraciones (opcional)</label><textarea id="nota" rows="2" placeholder="Ej: horario en que podés recibir o retirar">' + esc(borrador.nota) + '</textarea></div>' +
       '<button type="submit" class="btn btn-principal btn-bloque" style="margin-top:20px">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar pedido por WhatsApp</button>' +
       '<button type="button" class="quitar" data-vaciar style="display:block;margin:12px auto 0">Vaciar pedido</button></form>';
     return h;
   }
 
+  // Lo que eligió o escribió en el formulario, para no perderlo cuando cambia una cantidad y se vuelve a dibujar
+  var borrador = { envio: false, nota: '' };
   function avisoRetiro() {
     return '<b>Horarios para retirar</b><span style="display:block;white-space:pre-line">' + esc(C.retiro || C.horarios || '') + '</span>';
   }
@@ -587,10 +588,7 @@
     var entrega = (form.querySelector('input[name=entrega]:checked') || {}).value;
     var nota = form.querySelector('#nota').value.trim();
     if (entrega) lineas.push('Entrega: ' + entrega);
-    if (entrega === 'Envío a domicilio') {
-      var dir = form.querySelector('#dir-envio').value.trim();
-      lineas.push('Dirección: ' + dir, '¿Me cotizan el envío?');
-    }
+    if (entrega === 'Envío a domicilio') lineas.push('¿Me cotizan el envío?');
     if (nota) lineas.push('Aclaraciones: ' + nota);
     return lineas.concat(avisoCalculadora(items)).join('\n');
   }
@@ -691,7 +689,8 @@
       if (e.target.name === 'entrega') {
         var esRetiro = e.target.value === 'Retiro en el local';
         if ($('aviso-retiro')) $('aviso-retiro').hidden = !esRetiro;
-        if ($('bloque-envio')) { $('bloque-envio').hidden = esRetiro; if (!esRetiro) $('dir-envio').focus(); }
+        if ($('bloque-envio')) { $('bloque-envio').hidden = esRetiro; }
+        borrador.envio = !esRetiro;
       }
       if (e.target.dataset.cant) { cambiarCant(e.target.dataset.cant, e.target.value); render(true); }
       if (e.target.dataset.qty && enPedido(e.target.dataset.qty)) { ponerCant(e.target.dataset.qty, e.target.value); render(true); }
@@ -711,17 +710,10 @@
         ponerCant(e.target.dataset.qty, e.target.value); render(true);
       }
     });
+    cont.addEventListener('input', function (e) { if (e.target.id === 'nota') borrador.nota = e.target.value; });
     cont.addEventListener('submit', function (e) {
       if (e.target.id !== 'form-pedido') return;
       e.preventDefault();
-      var envio = (e.target.querySelector('input[name=entrega]:checked') || {}).value === 'Envío a domicilio';
-      var dirEl = $('dir-envio');
-      if (envio && !dirEl.value.trim()) {
-        dirEl.setAttribute('aria-invalid', 'true'); dirEl.focus();
-        if (!$('err-dir')) dirEl.insertAdjacentHTML('afterend', '<span id="err-dir" style="color:var(--rojo-osc);font-size:14px">Escribí la dirección para poder cotizarte el envío.</span>');
-        return;
-      }
-      if ($('err-dir')) { $('err-dir').remove(); dirEl.removeAttribute('aria-invalid'); }
       window.open(P.linkWhatsApp(mensajePedido(e.target)), '_blank', 'noopener');
     });
 

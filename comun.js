@@ -107,7 +107,7 @@
   }
 
   // Aviso de la calculadora de techos: va en el WhatsApp del pedido y en "Copiar lista"
-  var AVISO_CALCULO = 'El cálculo es orientativo: la persona a cargo de la obra debe verificar cantidades y medidas. Una vez confirmado el pedido, no se aceptan cambios ni devoluciones por diferencias de cálculo o de medidas.';
+  var AVISO_CALCULO = 'Es un cálculo aproximado. Antes de confirmar el pedido, revisá bien las cantidades y medidas con la persona que va a armar el techo.';
 
   // ---------- Contador de visitas (se ve solo en Administración) ----------
   // Suma 1 a la página de hoy en Supabase. No guarda ningún dato de quien visita: en su navegador queda
