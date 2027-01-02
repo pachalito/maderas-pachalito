@@ -71,9 +71,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   que estar visibles, no ocultos, para que la vista `catalogo` los traiga).
 - Piezas chicas: si una pieza tiene menos de `piezaChicaM2` (0,25 m²), el m² lleva
   un recargo en % (50, lo pidió el dueño). Se mira cada pieza por separado. El porcentaje es el "precio" del artículo `ADIC-CHICA`;
-  si no existe, se usa `recargoPiezaChica` de `config.js`. El tamaño está solo en `config.js`.
-  Administración → pestaña "Adicionales placas" (2/1/2027): ahí se cambian puntas, filos y el porcentaje (crea el artículo si falta);
-  los `ADIC-` no salen en "Buscar y editar". La rama `version-anterior` no conoce `ADIC-CHICA`: si se vuelve a ella, lo mostraría como producto.
+  el tamaño en m², el de `ADIC-CHICA-M2`. Si no existen, se usan `recargoPiezaChica` y `piezaChicaM2` de `config.js`.
+  Administración → pestaña "Adicionales placas" (2/1/2027): ahí se cambian puntas, filos, porcentaje y tamaño (crea el artículo si falta);
+  los `ADIC-` no salen en "Buscar y editar". La rama `version-anterior` no conoce los `ADIC-CHICA…`: si se vuelve a ella, los mostraría como productos.
   El cliente NO tiene que ver el recargo ni el porcentaje (2/1/2027): va sumado en el total, sin aclaración en la página ni en WhatsApp.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
@@ -155,7 +155,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   `es_admin()` y que borró ese usuario.
 - Verificación en dos pasos: la hizo en el mail; faltaba confirmar Supabase, GitHub y Netlify.
 - Contador de visitas: activado en Supabase y comprobado que el público no puede leerlo. Falta que él vea que suma.
-- Confirmar el límite de pieza chica (hoy 0,25 m² = 50 × 50 cm).
+- Límite de pieza chica: lo maneja él desde Administración (arranca en 0,25 m² = 50 × 50 cm).
 - Preguntado y sin respuesta: si los listones y las demás maderas también muestran Bruto primero.
 - Secciones sin foto de producto: Diluyente, Penta, Soporte aire acondicionado, Soporte de columna, Fenólico, Melamina, Tablero.
 - Faltan la foto de portada y las de Maderas, Machimbres, Chapas y perfiles y Muebles (`img/`, ver `img/LEEME.txt`).

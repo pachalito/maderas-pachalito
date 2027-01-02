@@ -26,8 +26,8 @@ window.CONFIG = {
   precioFilo: 0,
 
   // Piezas chicas: si una pieza mide menos de estos m², el precio del m² lleva un recargo.
-  // Se mira cada pieza por separado. El porcentaje se cambia desde Administración, en
-  // "Adicionales placas". El de acá se usa solo si ahí nunca se guardó uno.
+  // Se mira cada pieza por separado. El tamaño y el porcentaje se cambian desde
+  // Administración, en "Adicionales placas". Los de acá se usan solo si ahí nunca se guardaron.
   piezaChicaM2: 0.25,
   recargoPiezaChica: 50,   // en %
 

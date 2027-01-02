@@ -168,30 +168,45 @@
   }
 
   // ---------- Adicionales de placas (puntas, filos y recargo por pieza chica) ----------
-  // Son artículos con código ADIC-… que no se ven en el catálogo. En ADIC-CHICA el "precio" es un porcentaje.
+  // Son artículos con código ADIC-… que no se ven en el catálogo. En ADIC-CHICA el "precio" es un porcentaje y en ADIC-CHICA-M2, m².
   var ADIC = [
     { id: 'adic-punta', codigo: 'ADIC-PUNTA', nombre: 'Adicional punta redondeada', titulo: 'Punta redondeada', base: C.precioPunta },
     { id: 'adic-filo', codigo: 'ADIC-FILO', nombre: 'Adicional matar filo (por borde)', titulo: 'Borde con filo matado', base: C.precioFilo },
-    { id: 'adic-chica', codigo: 'ADIC-CHICA', nombre: 'Adicional pieza chica (en %)', titulo: 'Recargo por pieza chica', base: C.recargoPiezaChica, pct: true }
+    { id: 'adic-chica', codigo: 'ADIC-CHICA', nombre: 'Adicional pieza chica (en %)', titulo: 'Recargo por pieza chica', base: C.recargoPiezaChica, pct: true },
+    { id: 'adic-chica-m2', codigo: 'ADIC-CHICA-M2', nombre: 'Tamaño de pieza chica (en m²)', titulo: 'Pieza chica: menos de', base: C.piezaChicaM2, m2: true }
   ];
   function esAdic(r) { return /^ADIC-/i.test(r.codigo); }
   function filaAdic(a) { return datos.filter(function (r) { return String(r.codigo).toUpperCase() === a.codigo; })[0]; }
+  function textoAdic(a, v) { return a.pct ? P.numero(v) + '%' : a.m2 ? P.numero(v) + ' m²' : pesos(v); }
+  function leerAdic(a) {
+    var t = $(a.id).value;
+    if (a.pct) t = t.replace('%', '');
+    if (a.m2) t = t.replace(/m(²|t?s?2)?\s*$/i, '').replace('.', ','); // 0.25 y 0,25 son lo mismo
+    return leerPrecio(t);
+  }
+  // Explica el tamaño con una pieza cuadrada, que es más fácil de imaginar que los m²
+  function ayudaChica() {
+    var v = leerAdic(ADIC[3]), lado = v > 0 ? Math.round(Math.sqrt(v) * 100) : 0;
+    $('ayuda-chica').textContent = (lado ? P.numero(v) + ' m² es como una pieza de ' + lado + ' x ' + lado + ' cm: las más chicas que eso llevan el recargo. ' : '') +
+      'El cliente no ve el recargo, aparece ya sumado en el precio. Para no cobrarlo, poné 0 en el porcentaje.';
+  }
   function pintarAdicionales() {
     ADIC.forEach(function (a) {
       var r = filaAdic(a), v = r && r.precio != null ? r.precio : a.base;
-      $(a.id).value = v || a.pct ? P.numero(v || 0) : '';
+      $(a.id).value = v || a.pct || a.m2 ? P.numero(v || 0) : '';
     });
-    $('ayuda-chica').textContent = 'Se aplica a cada pieza de menos de ' + P.numero(C.piezaChicaM2) + ' m² (por ejemplo, 40 x 60 cm). El cliente no lo ve: aparece ya sumado en el precio. Con 0 no se cobra recargo.';
+    ayudaChica();
     msg('msg-adicionales', '', '');
   }
   function guardarAdicionales() {
     var cambios = [], error = '';
     ADIC.forEach(function (a) {
-      var v = leerPrecio(a.pct ? $(a.id).value.replace('%', '') : $(a.id).value), r = filaAdic(a);
+      var v = leerAdic(a), r = filaAdic(a);
       if (error) return;
       if (v == null) error = a.titulo + ': falta el número.' + (a.pct ? ' Si no querés cobrar recargo, poné 0.' : '');
       else if (isNaN(v)) error = a.titulo + ': no es un número válido.';
       else if (a.pct && v > 200) error = a.titulo + ': es un porcentaje, no puede pasar de 200.';
+      else if (a.m2 && !(v > 0 && v <= 5)) error = a.titulo + ': van metros cuadrados, entre 0,01 y 5. Por ejemplo, 0,25 es una pieza de 50 x 50 cm.';
       else if (!r || r.precio !== v || !r.activo || r.mostrar_precio === false) cambios.push({ a: a, r: r, v: v });
     });
     if (error) { msg('msg-adicionales', 'error', error); return; }
@@ -208,7 +223,7 @@
       });
     }, Promise.resolve()).then(function () {
       pintarAdicionales(); resumen();
-      msg('msg-adicionales', 'ok', '✓ Guardado: ' + cambios.map(function (c) { return c.a.titulo + ' ' + (c.a.pct ? P.numero(c.v) + '%' : pesos(c.v)); }).join(' · ') + '. Ya se usa en la página.');
+      msg('msg-adicionales', 'ok', '✓ Guardado: ' + cambios.map(function (c) { return c.a.titulo + ' ' + textoAdic(c.a, c.v); }).join(' · ') + '. Ya se usa en la página.');
     }).catch(function (e) { msg('msg-adicionales', 'error', textoError(e)); }).then(function () { b.disabled = false; });
   }
 
@@ -359,7 +374,7 @@
       else { var m = linea.match(/^(.*\S)\s+(\$?\s*[\d.,]+)$/); if (m) { codigo = m[1].trim(); precioTxt = m[2]; } }
       var precio = leerPrecio(precioTxt);
       var r = codigo && (porCodigo[codigo] || porCodigo[codigo.toUpperCase()]);
-      if (r && String(r.codigo).toUpperCase() === 'ADIC-CHICA') r = null; // es un porcentaje: se cambia en su pestaña
+      if (r && /^ADIC-CHICA/i.test(r.codigo)) r = null; // no son precios: se cambian en su pestaña
       filas.push({ linea: i + 1, texto: linea, codigo: r ? r.codigo : codigo, r: r, precio: precio });
     });
     return filas;
@@ -589,6 +604,7 @@
 
     $('elegir-fotos').addEventListener('change', function () { elegirFotos(this); });
     $('subir-fotos').addEventListener('click', subirMuchasFotos);
+    $('adic-chica-m2').addEventListener('input', ayudaChica);
     $('form-adicionales').addEventListener('submit', function (e) { e.preventDefault(); guardarAdicionales(); });
     $('revisar-lista').addEventListener('click', revisarLista);
     $('aplicar-lista').addEventListener('click', aplicarLista);

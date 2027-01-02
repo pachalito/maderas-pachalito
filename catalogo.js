@@ -49,8 +49,8 @@
     return r.precio == null ? '<span class="consultar">Consultar precio</span>' : pesos(r.precio) + '<small>' + (esCorte(r) ? ' /m²' : sufijo(r.unidad)) + '</small>';
   }
   function subtotal(x) { return (x.precio || 0) * (1 + (x.recargo || 0) / 100) * x.cant * (x.m2 || 1) + (x.extra || 0) * x.cant; }
-  // Recargo (%) para piezas chicas: sale de ADIC-CHICA (Administración) y, si no existe, de config.js
-  function recargoDe(m2) { var lim = +C.piezaChicaM2 || 0, pct = adic.chica != null ? +adic.chica || 0 : +C.recargoPiezaChica || 0; return lim > 0 && pct > 0 && m2 > 0 && m2 < lim ? pct : 0; }
+  // Recargo (%) para piezas chicas: sale de ADIC-CHICA y ADIC-CHICA-M2 (Administración) y, si no existen, de config.js
+  function recargoDe(m2) { var lim = adic.chicaM2 != null ? +adic.chicaM2 || 0 : +C.piezaChicaM2 || 0, pct = adic.chica != null ? +adic.chica || 0 : +C.recargoPiezaChica || 0; return lim > 0 && pct > 0 && m2 > 0 && m2 < lim ? pct : 0; }
   // El recargo ya va sumado en el total y NO se le muestra al cliente (pedido del dueño)
   function subtotalTxt(x) { return x.precio == null ? 'A consultar' : pesos(subtotal(x)); }
   function nombreItem(x) { return x.medidas ? x.nombre + ' · corte ' + x.medidas : x.nombre; }
@@ -381,7 +381,7 @@
   // Adicional por pieza de las puntas redondeadas y bordes con filo matado (precios en config.js)
   // Los precios salen de los artículos ADIC-PUNTA y ADIC-FILO (se cargan desde Administración).
   // Si no existen, se usa config.js. Esos artículos no se muestran en el catálogo.
-  var ADICIONALES = { 'ADIC-PUNTA': 'punta', 'ADIC-FILO': 'filo', 'ADIC-CHICA': 'chica' }, adic = {}; // en ADIC-CHICA el "precio" es un porcentaje
+  var ADICIONALES = { 'ADIC-PUNTA': 'punta', 'ADIC-FILO': 'filo', 'ADIC-CHICA': 'chica', 'ADIC-CHICA-M2': 'chicaM2' }, adic = {}; // en ADIC-CHICA el "precio" es un porcentaje y en ADIC-CHICA-M2, m²
   function esAdicional(r) { return ADICIONALES.hasOwnProperty(String(r.codigo || '').toUpperCase()); }
   function precioAdic(tipo, respaldo) { return adic.hasOwnProperty(tipo) ? (+adic[tipo] || 0) : (+respaldo || 0); }
   function extraDe(f) {

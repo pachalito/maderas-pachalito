@@ -7,7 +7,7 @@
 <title>Administración · Maderas Pachalito</title>
 <meta name="theme-color" content="#D2000A">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="estilos.css?v=20270102b">
+<link rel="stylesheet" href="estilos.css?v=20270102c">
 <style>
   .admin{padding:20px 0 60px}
   .admin .contenedor{max-width:980px}
@@ -71,9 +71,9 @@
   .vis-tabla th:first-child,.vis-tabla td:first-child{text-align:left}
   .vis-tabla th{font-size:13px;font-weight:600;color:var(--suave)}
 </style>
-<script src="config.js?v=20270102b"></script>
-<script src="comun.js?v=20270102b" defer></script>
-<script src="admin.js?v=20270102b" defer></script>
+<script src="config.js?v=20270102c"></script>
+<script src="comun.js?v=20270102c" defer></script>
+<script src="admin.js?v=20270102c" defer></script>
 </head>
 <body>
 <header class="encabezado">
@@ -162,6 +162,7 @@
             <div class="campo"><label for="adic-punta">Punta redondeada ($ por cada punta)</label><input id="adic-punta" inputmode="decimal" autocomplete="off"></div>
             <div class="campo"><label for="adic-filo">Borde con filo matado ($ por cada borde)</label><input id="adic-filo" inputmode="decimal" autocomplete="off"></div>
             <div class="campo"><label for="adic-chica">Recargo por pieza chica (%)</label><input id="adic-chica" inputmode="decimal" autocomplete="off" aria-describedby="ayuda-chica"></div>
+            <div class="campo"><label for="adic-chica-m2">Es pieza chica si mide menos de (m²)</label><input id="adic-chica-m2" inputmode="decimal" autocomplete="off" aria-describedby="ayuda-chica"></div>
             <p class="ayuda" id="ayuda-chica"></p>
             <button type="submit" class="btn btn-principal" style="margin-top:14px" id="guardar-adicionales">Guardar cambios</button>
           </form>
