@@ -15,7 +15,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   verá si agrega usuarios). Esto es solo la pantalla: la protección real son los permisos de Supabase y tener
   apagado "Allow new users to sign up" (verificado el 30/12/2026). Al cambiar de dirección el sitio, agregar
   la nueva `…/admin.html` en Supabase → Authentication → URL Configuration, para que ande "Olvidé mi contraseña".
-- El email del dueño NO va en el código ni en estas notas (repo público). Quién administra lo decide solo la función
+- El email del dueño NO va en el código ni en estas notas (el repo es privado, pero antes fue público). Quién administra lo decide solo la función
   `es_admin()` de Supabase; `admin.js` le pregunta al entrar. El 30/12/2026 el dueño pidió cambiar su mail de ingreso:
   usuario nuevo en Authentication → Users, agregarlo a `es_admin()`, probar y recién después sacar el viejo.
 - Permisos de Supabase (revisados el 30/12/2026): `catalogo` es solo lectura para el público; `productos` y las fotos solo
@@ -43,7 +43,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   nada de `<script>` con código, `onclick=`, `onerror=` ni links `javascript:`; va en un `.js` (fotos que fallan: `data-si-falla`).
   Si se usa un servicio nuevo (otro mapa, pagos), agregarlo a la CSP de las 6 páginas o queda bloqueado.
 - Revisión de 18 puntos (31/12/2026): se hicieron cabeceras y sesión. Quedaron, sin urgencia: límite al contador de visitas y validación
-  de precio y nombre en Supabase (con SQL). Sugerido: pasar el repositorio a privado después de publicar (corta GitHub Pages).
+  de precio y nombre en Supabase (con SQL). El repositorio es PRIVADO desde el 2/1/2027.
 - Las fotos de Maderas, Machimbres, Chapas y Muebles no existen en Supabase (los artículos tienen el nombre, pero el archivo no está): por
   eso ahí van dibujos. Sin respuesta: si corta fenólico a medida (Servicios no lo nombra) y si vende melamina de 3 mm.
 
@@ -78,7 +78,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
 - Al calcular un corte, el resultado muestra solo el precio, sin los m² de la pieza (2/1/2027, pedido por él). En el pedido los m² siguen;
   en WhatsApp no van. Mensaje sin 📐 ni 🧮 (llegaban rotos), link más corto. La tarjeta que aparece arriba del mensaje
   la arma WhatsApp con el link y no se puede sacar (se probó sin `<title>` ni descripción y salió igual): el título y la descripción de
-  `dibujo.html` son lo que se lee ahí. Falta publicarlo: armar el zip cuando él lo pida.
+  `dibujo.html` son lo que se lee ahí. Publicado el 2/1/2027.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
   de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,
@@ -140,7 +140,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   publicar una sola vez. Se le pasa un zip del sitio (sin `.git`) para arrastrar en
   app.netlify.com/drop. No conectar Netlify a GitHub con publicación automática mientras
   haya muchos cambios, porque cada publicación gasta créditos.
-- Para revisar sin gastar: GitHub Pages en https://pachalito.github.io/maderas-pachalito/
+- GitHub Pages ya no funciona (repo privado). Para que revise sin gastar créditos de Netlify: mandarle capturas antes de armar el zip.
+  Antes se usaba https://pachalito.github.io/maderas-pachalito/
   (ya está activo; tarda unos 10 minutos en actualizarse después de cada cambio).
 - Si cambia la dirección del sitio, los links de dibujos ya enviados por WhatsApp dejan de abrir:
   conviene fijar la dirección definitiva antes de recibir pedidos reales.
