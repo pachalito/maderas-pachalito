@@ -79,6 +79,8 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   en WhatsApp no van. Mensaje sin 📐 ni 🧮 (llegaban rotos), link más corto. La tarjeta que aparece arriba del mensaje
   la arma WhatsApp con el link y no se puede sacar (se probó sin `<title>` ni descripción y salió igual): el título y la descripción de
   `dibujo.html` son lo que se lee ahí. Publicado el 2/1/2027.
+- Al pedir un corte de Tablero, el dibujo lleva de fondo la foto de la madera (`img/veta-pino.jpg` y `img/veta-eucalipto.jpg`, `VETAS` en
+  `catalogo.js`; 2/1/2027, pedido por él, con fotos suyas de TP17 y TE30). MDF y las demás placas siguen lisas. Falta publicarlo.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
   de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,

@@ -291,6 +291,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .svg-corte{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;-webkit-tap-highlight-color:transparent}
 .svg-corte .pieza{fill:#E9D8BC;stroke:var(--texto);stroke-width:2;stroke-linejoin:round}
 .svg-corte .cruz{fill:none;stroke:var(--rojo);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.svg-corte .contorno{fill:none;stroke:var(--texto);stroke-width:2;stroke-linejoin:round}
+.svg-corte .cruz-fondo{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;pointer-events:none}
 .svg-corte .punto-punta{fill:var(--rojo)}
 .svg-corte .cota{font-size:12px;fill:var(--suave);font-family:var(--sans)}
 .svg-corte .zona{cursor:pointer;outline:none}

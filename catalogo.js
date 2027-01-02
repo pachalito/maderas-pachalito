@@ -393,6 +393,9 @@
     return x.extra ? '+ ' + pesos(x.extra) + ' puntas y filos c/u' : '';
   }
   function formaDe(codigo) { return formas[codigo] || (formas[codigo] = { esq: [0, 0, 0, 0], bordes: [0, 0, 0, 0] }); }
+  // Fotos de la madera para el fondo del dibujo (solo tableros; salen de fotos del dueño, recortadas y enderezadas)
+  var VETAS = { 'Pino': 'img/veta-pino.jpg', 'Eucalipto': 'img/veta-eucalipto.jpg' };
+  function vetaDe(r) { return r && r.producto === 'Tablero' && VETAS.hasOwnProperty(r.material) ? VETAS[r.material] : ''; }
   function pintarDibujo(codigo, enfocar) {
     var cont = document.querySelector('[data-dibujo="' + CSS.escape(codigo) + '"]');
     if (!cont) return;
@@ -400,7 +403,7 @@
     if (!c.ok) { cont.hidden = true; cont.innerHTML = ''; return; }
     var f = formaDe(codigo), txt = textoForma(f, c.a, c.l);
     cont.hidden = false;
-    cont.innerHTML = dibujoSVG(c.a, c.l, f, { codigo: codigo }) +
+    cont.innerHTML = dibujoSVG(c.a, c.l, f, { codigo: codigo, veta: vetaDe(porCodigo[codigo]) }) +
       '<p class="ayuda-dibujo">El largo va horizontal, a favor de la veta. Tocá una <b>punta</b> para redondearla. Tocá un <b>borde</b> para matarle el filo (se marca con <span class="x">✕</span>).</p>' +
       '<p class="forma-txt" aria-live="polite">' + (txt ? esc(txt) : 'Puntas rectas, sin matar filo.') + '</p>' +
       (avisos[codigo] ? '<p class="aviso-forma">' + esc(avisos[codigo]) + '</p>' : '');

@@ -42,6 +42,8 @@
     var t = partes.join('; ');
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
+  // op.veta: foto de la madera para el fondo de la pieza (con la veta horizontal)
+  var nVeta = 0;
   // op: { codigo } para el dibujo que se puede tocar, { cotas: true } para mostrar las medidas
   function dibujoSVG(a, l, f, op) {
     op = op || {};
@@ -60,6 +62,11 @@
     var esquinas = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
     var g = '<svg class="svg-corte" viewBox="0 0 ' + W + ' ' + H + '" ' + (interactivo ? 'role="group" aria-label="Dibujo del corte"' : 'aria-hidden="true"') + '>' +
       '<path d="' + d + '" class="pieza"/>';
+    if (op.veta) {
+      var idv = 'veta-' + (++nVeta);
+      g += '<clipPath id="' + idv + '"><path d="' + d + '"/></clipPath><image href="' + esc(op.veta) + '" x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) +
+        '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + idv + ')"/><path d="' + d + '" class="contorno"/>';
+    }
     // Cruces en los bordes con el filo matado
     var cruces = '';
     for (var i = 0; i < 4; i++) {
@@ -73,6 +80,7 @@
         cruces += 'M' + n(cx - t) + ',' + n(cy - t) + 'L' + n(cx + t) + ',' + n(cy + t) + 'M' + n(cx + t) + ',' + n(cy - t) + 'L' + n(cx - t) + ',' + n(cy + t);
       }
     }
+    if (cruces && op.veta) g += '<path d="' + cruces + '" class="cruz-fondo"/>';
     if (cruces) g += '<path d="' + cruces + '" class="cruz"/>';
     if (grande) {
       g += '<text x="' + n(x + w / 2) + '" y="' + n(y - 12) + '" text-anchor="middle" class="cota">' + numero(hz) + ' cm</text>' +
