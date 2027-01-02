@@ -70,7 +70,10 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   El dueño ya los creó con precio (falta verlo funcionando en el sitio publicado; tienen
   que estar visibles, no ocultos, para que la vista `catalogo` los traiga).
 - Piezas chicas: si una pieza tiene menos de `piezaChicaM2` (0,25 m²), el m² lleva
-  `recargoPiezaChica` (50%, lo pidió el dueño). Se mira cada pieza por separado. En `config.js`.
+  un recargo en % (50, lo pidió el dueño). Se mira cada pieza por separado. El porcentaje es el "precio" del artículo `ADIC-CHICA`;
+  si no existe, se usa `recargoPiezaChica` de `config.js`. El tamaño está solo en `config.js`.
+  Administración → pestaña "Adicionales placas" (2/1/2027): ahí se cambian puntas, filos y el porcentaje (crea el artículo si falta);
+  los `ADIC-` no salen en "Buscar y editar". La rama `version-anterior` no conoce `ADIC-CHICA`: si se vuelve a ella, lo mostraría como producto.
   El cliente NO tiene que ver el recargo ni el porcentaje (2/1/2027): va sumado en el total, sin aclaración en la página ni en WhatsApp.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
@@ -143,7 +146,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   `web-pachalito` (web-pachalito.netlify.app), ya subido, con Netlify DNS (dns1 a dns4.p01.nsone.net) cargado en nic.ar el 1/1/2027. Se le
   armó el zip y se le pasaron los pasos: subir a Netlify, dominio con Netlify DNS, delegar, y agregar la dirección en Supabase
   (Authentication → URL Configuration: Site URL y `https://DOMINIO/admin.html`). Supabase ya lo cargó él.
-  Comprobado el 2/1/2027: https://pachalito.com.ar abre, con certificado y cabeceras. Falta que suba el zip del 2/1 (sin el +50% a la vista).
+  Comprobado el 2/1/2027: https://pachalito.com.ar abre, con certificado y cabeceras. Falta que suba el último zip del 2/1 (sin el +50% a la vista y con "Adicionales placas").
   Para actualizar: preguntarle si sigue en Netlify; arrastrar el zip nuevo en Deploys de ESE sitio ("drop" crea otro).
   El zip lleva todo menos `.git`, `.gitignore`, `CLAUDE.md` e `img/LEEME.txt`. Incluir `_headers`.
   Si se muda a Hostinger: hacer un `.htaccess` equivalente a `_headers` y subir todo a `public_html`.

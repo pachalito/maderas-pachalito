@@ -167,10 +167,56 @@
     $('resumen').textContent = datos.length + ' productos · ' + (datos.length - sin) + ' con precio · ' + sin + ' sin precio' + (consultar ? ' · ' + consultar + ' con precio a consultar' : '') + (ocultos ? ' · ' + ocultos + ' ocultos' : '');
   }
 
+  // ---------- Adicionales de placas (puntas, filos y recargo por pieza chica) ----------
+  // Son artículos con código ADIC-… que no se ven en el catálogo. En ADIC-CHICA el "precio" es un porcentaje.
+  var ADIC = [
+    { id: 'adic-punta', codigo: 'ADIC-PUNTA', nombre: 'Adicional punta redondeada', titulo: 'Punta redondeada', base: C.precioPunta },
+    { id: 'adic-filo', codigo: 'ADIC-FILO', nombre: 'Adicional matar filo (por borde)', titulo: 'Borde con filo matado', base: C.precioFilo },
+    { id: 'adic-chica', codigo: 'ADIC-CHICA', nombre: 'Adicional pieza chica (en %)', titulo: 'Recargo por pieza chica', base: C.recargoPiezaChica, pct: true }
+  ];
+  function esAdic(r) { return /^ADIC-/i.test(r.codigo); }
+  function filaAdic(a) { return datos.filter(function (r) { return String(r.codigo).toUpperCase() === a.codigo; })[0]; }
+  function pintarAdicionales() {
+    ADIC.forEach(function (a) {
+      var r = filaAdic(a), v = r && r.precio != null ? r.precio : a.base;
+      $(a.id).value = v || a.pct ? P.numero(v || 0) : '';
+    });
+    $('ayuda-chica').textContent = 'Se aplica a cada pieza de menos de ' + P.numero(C.piezaChicaM2) + ' m² (por ejemplo, 40 x 60 cm). El cliente no lo ve: aparece ya sumado en el precio. Con 0 no se cobra recargo.';
+    msg('msg-adicionales', '', '');
+  }
+  function guardarAdicionales() {
+    var cambios = [], error = '';
+    ADIC.forEach(function (a) {
+      var v = leerPrecio(a.pct ? $(a.id).value.replace('%', '') : $(a.id).value), r = filaAdic(a);
+      if (error) return;
+      if (v == null) error = a.titulo + ': falta el número.' + (a.pct ? ' Si no querés cobrar recargo, poné 0.' : '');
+      else if (isNaN(v)) error = a.titulo + ': no es un número válido.';
+      else if (a.pct && v > 200) error = a.titulo + ': es un porcentaje, no puede pasar de 200.';
+      else if (!r || r.precio !== v || !r.activo || r.mostrar_precio === false) cambios.push({ a: a, r: r, v: v });
+    });
+    if (error) { msg('msg-adicionales', 'error', error); return; }
+    if (!cambios.length) { msg('msg-adicionales', 'info', 'No cambiaste nada.'); return; }
+    var b = $('guardar-adicionales'); b.disabled = true; msg('msg-adicionales', 'info', 'Guardando…');
+    cambios.reduce(function (antes, c) {
+      return antes.then(function () {
+        // Tienen que estar visibles para que la página los pueda leer
+        if (c.r) return cambiar(c.r.codigo, { precio: c.v, activo: true, mostrar_precio: true });
+        return rest('POST', 'productos', { codigo: c.a.codigo, nombre: c.a.nombre, categoria: 'Placas y tableros', unidad: 'unidad', precio: c.v, activo: true, mostrar_precio: true }, 'return=representation').then(function (filas) {
+          if (!filas || !filas.length) throw { sinPermiso: true };
+          datos.push(filas[0]); porCodigo[filas[0].codigo] = filas[0]; limpiarCacheCatalogo();
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      pintarAdicionales(); resumen();
+      msg('msg-adicionales', 'ok', '✓ Guardado: ' + cambios.map(function (c) { return c.a.titulo + ' ' + (c.a.pct ? P.numero(c.v) + '%' : pesos(c.v)); }).join(' · ') + '. Ya se usa en la página.');
+    }).catch(function (e) { msg('msg-adicionales', 'error', textoError(e)); }).then(function () { b.disabled = false; });
+  }
+
   function filasFiltradas() {
     var q = norm($('buscar-admin').value).split(' ').filter(Boolean);
     var cat = $('filtro-cat').value, sp = $('filtro-sinprecio').checked, oc = $('filtro-oculto').checked, cc = $('filtro-consultar').checked;
     return datos.filter(function (r) {
+      if (esAdic(r)) return false; // van en su pestaña
       if (cat && r.categoria !== cat) return false;
       if (sp && r.precio != null) return false;
       if (oc && r.activo) return false;
@@ -187,6 +233,7 @@
     if (!hayFiltro) { $('lista-admin').innerHTML = '<p class="ayuda" style="margin-top:14px">Escribí un código o nombre, o elegí una categoría.</p>'; return; }
     var h = '<p class="ayuda" style="margin-top:14px">' + res.length + (res.length === 1 ? ' producto' : ' productos') + (res.length > max ? ' · mostrando los primeros ' + max + ', escribí más para afinar' : '') + '</p>';
     res.slice(0, max).forEach(function (r) { h += filaAdmin(r); });
+    if (/adic|punta redond|matar filo|pieza chica/.test(norm($('buscar-admin').value))) h = '<p class="ayuda" style="margin-top:14px">Los precios de puntas, filos y piezas chicas están en la pestaña <b>Adicionales placas</b>.</p>' + h;
     $('lista-admin').innerHTML = h;
     if (abierto && porCodigo[abierto]) abrirEditor(abierto);
   }
@@ -312,6 +359,7 @@
       else { var m = linea.match(/^(.*\S)\s+(\$?\s*[\d.,]+)$/); if (m) { codigo = m[1].trim(); precioTxt = m[2]; } }
       var precio = leerPrecio(precioTxt);
       var r = codigo && (porCodigo[codigo] || porCodigo[codigo.toUpperCase()]);
+      if (r && String(r.codigo).toUpperCase() === 'ADIC-CHICA') r = null; // es un porcentaje: se cambia en su pestaña
       filas.push({ linea: i + 1, texto: linea, codigo: r ? r.codigo : codigo, r: r, precio: precio });
     });
     return filas;
@@ -492,6 +540,7 @@
         document.querySelectorAll('[data-pestana]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
         document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== b.dataset.pestana; });
         if (b.dataset.pestana === 'visitas') pintarVisitas();
+        if (b.dataset.pestana === 'adicionales') pintarAdicionales();
       });
     });
 
@@ -540,6 +589,7 @@
 
     $('elegir-fotos').addEventListener('change', function () { elegirFotos(this); });
     $('subir-fotos').addEventListener('click', subirMuchasFotos);
+    $('form-adicionales').addEventListener('submit', function (e) { e.preventDefault(); guardarAdicionales(); });
     $('revisar-lista').addEventListener('click', revisarLista);
     $('aplicar-lista').addEventListener('click', aplicarLista);
     $('texto-lista').addEventListener('input', function () { $('aplicar-lista').disabled = true; });
