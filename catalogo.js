@@ -545,17 +545,18 @@
     var t = items.filter(function (x) { return x.techo != null; });
     if (!t.length) return [];
     var cambio = t.some(function (x) { return x.cant !== x.techo || t.length < (x.techoN || 0); });
-    return ['', '🧮 *' + (t.length < items.length ? 'Parte de este pedido se calculó' : 'Pedido calculado') + ' con la calculadora de techos de la web.*',
+    return ['', '*' + (t.length < items.length ? 'Parte de este pedido se calculó' : 'Pedido calculado') + ' con la calculadora de techos de la web.*',
       P.AVISO_CALCULO]
       .concat(cambio ? ['⚠️ El cliente modificó las cantidades que dio la calculadora.'] : []);
   }
+  // Sin emojis nuevos (📐, 🧮): en algunos WhatsApp llegan como un signo roto
   function mensajePedido(form) {
     var items = P.leerPedido();
     var lineas = ['Hola! Quiero hacer este pedido:', ''];
     items.forEach(function (x) {
       var precio = x.precio == null ? 'precio a consultar' : pesos(subtotal(x));
       if (x.m2) {
-        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' (' + m2Txt(x.m2 * x.cant) + ' mt2) — ' + precio);
+        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' — ' + precio);
         if (x.formaTxt) lineas.push('   ↳ ' + x.formaTxt + (x.a !== x.l ? ' (con el largo de ' + P.numero(x.l) + ' cm horizontal, a favor de la veta)' : '') + (extraTxt(x) ? ' — ' + extraTxt(x) : ''));
       } else lineas.push('• ' + cantMensaje(x) + ' de ' + x.nombre + ' — ' + precio);
     });
@@ -569,7 +570,7 @@
       var extra = (cli ? '&n=' + encodeURIComponent(cli) : '') + (cel ? '&t=' + encodeURIComponent(cel) : '') +
         '&f=' + hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
       var url = new URL('dibujo.html#d=' + D.codificar(cortes) + extra, location.href).href;
-      lineas.push('', '📐 Dibujo y lista de cortes: ' + url);
+      lineas.push('', 'Dibujo y lista de cortes: ' + url);
     }
     var nc = aConsultar(items);
     if (nc === items.length) lineas.push('', '¿Me pasan el precio?');

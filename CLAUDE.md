@@ -75,8 +75,9 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   Administración → pestaña "Adicionales placas" (2/1/2027): ahí se cambian puntas, filos, porcentaje y tamaño (crea el artículo si falta);
   los `ADIC-` no salen en "Buscar y editar". La rama `version-anterior` no conoce los `ADIC-CHICA…`: si se vuelve a ella, los mostraría como productos.
   El cliente NO tiene que ver el recargo ni el porcentaje (2/1/2027): va sumado en el total, sin aclaración en la página ni en WhatsApp.
-- Al calcular un corte, el resultado muestra solo el precio, sin los m² de la pieza (2/1/2027, pedido por él). En el pedido y en WhatsApp los m²
-  siguen. Falta publicarlo: armar el zip cuando él lo pida.
+- Al calcular un corte, el resultado muestra solo el precio, sin los m² de la pieza (2/1/2027, pedido por él). En el pedido los m² siguen;
+  en WhatsApp no van. Mensaje sin 📐 ni 🧮 (llegaban rotos), link más corto, y `dibujo.html` sin `<title>` ni descripción en el HTML para
+  que WhatsApp no muestre una tarjeta repetida (el título lo pone `lista-cortes.js`; falta ver si alcanza). Falta publicarlo: armar el zip cuando él lo pida.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
   de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,

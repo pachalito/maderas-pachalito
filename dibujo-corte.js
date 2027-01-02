@@ -107,16 +107,23 @@
     return { puntas: f ? n(f.esq) : 0, bordes: f ? n(f.bordes) : 0 };
   }
   // Para el link: cada corte es "nombre,ancho,largo,cantidad,puntas,bordes" y se separan con ";"
+  // Para que sea corto: los espacios van como "_", si el material es el mismo del corte anterior va vacío,
+  // y sin puntas ni bordes no se escriben los ceros. Los links viejos (con todo completo) se siguen leyendo.
   function codificar(cortes) {
+    var antes = null;
     return cortes.map(function (c) {
-      return [c.nombre, c.a, c.l, c.cant, c.forma.esq.join(''), c.forma.bordes.join('')].map(encodeURIComponent).join(',');
+      var nom = c.nombre === antes ? '' : encodeURIComponent(c.nombre).replace(/_/g, '%5F').replace(/%20/g, '_');
+      antes = c.nombre;
+      return [nom, c.a, c.l, c.cant, c.forma.esq.join(''), c.forma.bordes.join('')].join(',').replace(/,0000,0000$/, '');
     }).join(';');
   }
   function decodificar(txt) {
+    var antes = '';
     return String(txt || '').split(';').map(function (p) {
-      var v = p.split(',').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
+      var v = p.split(',').map(function (x) { try { return decodeURIComponent(x.replace(/_/g, ' ')); } catch (e) { return ''; } });
       var bits = function (s) { var r = String(s || '').split('').slice(0, 4).map(function (d) { return d === '1' ? 1 : 0; }); while (r.length < 4) r.push(0); return r; };
-      var c = { nombre: v[0] || 'Corte', a: +v[1], l: +v[2], cant: +v[3] || 1, forma: { esq: bits(v[4]), bordes: bits(v[5]) } };
+      antes = v[0] || antes;
+      var c = { nombre: antes || 'Corte', a: +v[1], l: +v[2], cant: +v[3] || 1, forma: { esq: bits(v[4]), bordes: bits(v[5]) } };
       return c.a > 0 && c.l > 0 ? c : null;
     }).filter(Boolean);
   }
