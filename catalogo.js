@@ -344,7 +344,7 @@
     return h + '</div><p class="nota-precios">' + AVISO_PRECIOS + '</p>' + subsHtml;
   }
 
-  var AVISO_PRECIOS = 'Los precios pueden cambiar sin previo aviso por aumentos de proveedores. El precio final te lo confirmamos por WhatsApp.';
+  var AVISO_PRECIOS = 'Los precios pueden cambiar sin previo aviso. El precio final te lo confirmamos por WhatsApp.';
   // Una fila con precio, selector de cantidad y botón Agregar
   function filaPrecio(r, izqHtml) {
     if (esCorte(r)) return filaCorte(r, izqHtml);
