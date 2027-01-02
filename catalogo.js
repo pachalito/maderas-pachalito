@@ -51,7 +51,7 @@
   function subtotal(x) { return (x.precio || 0) * (1 + (x.recargo || 0) / 100) * x.cant * (x.m2 || 1) + (x.extra || 0) * x.cant; }
   // Recargo (%) para piezas chicas, según config.js
   function recargoDe(m2) { var lim = +C.piezaChicaM2 || 0, pct = +C.recargoPiezaChica || 0; return lim > 0 && pct > 0 && m2 > 0 && m2 < lim ? pct : 0; }
-  function chicaTxt(pct) { return 'pieza chica (menos de ' + m2Txt(C.piezaChicaM2) + ' m²): +' + P.numero(pct) + '%'; }
+  // El recargo ya va sumado en el total y NO se le muestra al cliente (pedido del dueño)
   function subtotalTxt(x) { return x.precio == null ? 'A consultar' : pesos(subtotal(x)); }
   function nombreItem(x) { return x.medidas ? x.nombre + ' · corte ' + x.medidas : x.nombre; }
   function baseDe(x) { return porCodigo[x.base || x.codigo]; }
@@ -444,7 +444,6 @@
     el.classList.remove('error');
     var total = c.m2 * c.n, ex = extraDe(formaDe(codigo)), rec = recargoDe(c.m2);
     var notas = [];
-    if (rec) notas.push(chicaTxt(rec).charAt(0).toUpperCase() + chicaTxt(rec).slice(1));
     if (ex.hay) notas.push(ex.consultar ? 'Puntas y filos: a consultar' : 'Incluye puntas y filos: ' + pesos(ex.monto * c.n));
     el.innerHTML = '<span>' + m2Txt(total) + ' m²' + (r.precio != null ? ' · <b>' + pesos(r.precio * (1 + rec / 100) * total + (ex.consultar ? 0 : ex.monto * c.n)) + '</b>' : ' · precio a consultar') +
       (notas.length && r.precio != null ? notas.map(function (t) { return '<small class="extra-corte">' + t + '</small>'; }).join('') : '') + '</span>';
@@ -498,7 +497,7 @@
     items.forEach(function (x) {
       var u = x.m2 ? 'u.' : unidadTxt(x.unidad);
       var f = baseDe(x) ? fotoUrl(baseDe(x)) : '';
-      var det = x.m2 ? m2Txt(x.m2) + ' m² c/u · ' + (x.precio == null ? 'precio a consultar' : pesos(x.precio) + ' /m²') + (x.recargo ? ' · ' + chicaTxt(x.recargo) : '') + (extraTxt(x) ? ' · ' + extraTxt(x) : '')
+      var det = x.m2 ? m2Txt(x.m2) + ' m² c/u' + (x.precio == null ? ' · precio a consultar' : x.recargo ? '' : ' · ' + pesos(x.precio) + ' /m²') + (extraTxt(x) ? ' · ' + extraTxt(x) : '')
         : esc(x.codigo) + ' · ' + (x.precio == null ? 'precio a consultar' : pesos(x.precio) + sufijo(x.unidad));
       h += '<div class="pedido-item"><div class="arriba">' +
         (f ? '<button type="button" class="btn-foto" data-ver="' + esc(f) + '" data-titulo="' + esc(x.nombre) + '" aria-label="Ver foto grande de ' + esc(x.nombre) + '"><img class="mini-prod" src="' + esc(f) + '" alt="" loading="lazy" data-si-falla="otra"></button>' : '') +
@@ -556,7 +555,7 @@
     items.forEach(function (x) {
       var precio = x.precio == null ? 'precio a consultar' : pesos(subtotal(x));
       if (x.m2) {
-        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' (' + m2Txt(x.m2 * x.cant) + ' mt2' + (x.recargo ? ', pieza chica +' + P.numero(x.recargo) + '%' : '') + ') — ' + precio);
+        lineas.push('• ' + P.numero(x.cant) + (+x.cant === 1 ? ' corte' : ' cortes') + ' de ' + x.medidas + ' de ' + x.nombre + ' (' + m2Txt(x.m2 * x.cant) + ' mt2' + ') — ' + precio);
         if (x.formaTxt) lineas.push('   ↳ ' + x.formaTxt + (x.a !== x.l ? ' (con el largo de ' + P.numero(x.l) + ' cm horizontal, a favor de la veta)' : '') + (extraTxt(x) ? ' — ' + extraTxt(x) : ''));
       } else lineas.push('• ' + cantMensaje(x) + ' de ' + x.nombre + ' — ' + precio);
     });

@@ -71,6 +71,7 @@ Cuidá su uso: pedí lo justo, juntá cambios y no publiques en Netlify sin que 
   que estar visibles, no ocultos, para que la vista `catalogo` los traiga).
 - Piezas chicas: si una pieza tiene menos de `piezaChicaM2` (0,25 m²), el m² lleva
   `recargoPiezaChica` (50%, lo pidió el dueño). Se mira cada pieza por separado. En `config.js`.
+  El cliente NO tiene que ver el recargo ni el porcentaje (2/1/2027): va sumado en el total, sin aclaración en la página ni en WhatsApp.
 - El mensaje de WhatsApp incluye un link a `dibujo.html#d=...` con TODOS los cortes del pedido
   codificados en el link (no se guardan en ninguna base). Esa página muestra la lista
   de cortes con dibujo y deja descargar Excel (.xlsx con columna "Dibujo" en caracteres,
